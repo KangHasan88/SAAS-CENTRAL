@@ -9,10 +9,13 @@ use App\Models\Central\Tenant;
 use App\Models\Central\TenantDomain;
 use App\Models\Central\TenantModule;
 use App\Models\Central\TenantModuleDatabase;
+use App\Models\Central\TenantModuleStorage;
 use App\Tenancy\TenantContext;
+use App\Tenancy\TenantStorageManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Tests\TestCase;
@@ -117,6 +120,50 @@ class TenantBoundaryTest extends TestCase
         $this->assertSame('super-secret-password', $connection->fresh()->password);
     }
 
+    public function test_each_tenant_module_uses_an_isolated_storage_root(): void
+    {
+        $root = storage_path('framework/testing/tenant-storage');
+        config(['tenancy.local_storage_root' => $root]);
+        File::deleteDirectory($root);
+
+        $dms = Module::query()->create([
+            'key' => 'dms',
+            'name' => 'DMS',
+            'is_available' => true,
+        ]);
+        $hris = Module::query()->create([
+            'key' => 'hris',
+            'name' => 'HRIS',
+            'is_available' => true,
+        ]);
+        $alpha = $this->tenant('alpha');
+        $beta = $this->tenant('beta');
+        $alphaDms = $this->enabledModule($alpha, $dms);
+        $alphaHris = $this->enabledModule($alpha, $hris);
+        $betaDms = $this->enabledModule($beta, $dms);
+
+        foreach ([$alphaDms, $alphaHris, $betaDms] as $assignment) {
+            TenantModuleStorage::query()->create([
+                'tenant_module_id' => $assignment->getKey(),
+                'driver' => 'local',
+                'status' => 'ready',
+                'provisioned_at' => now(),
+            ]);
+        }
+
+        try {
+            $this->writeTenantFile($alpha, 'dms', 'alpha-private');
+            $this->writeTenantFile($alpha, 'hris', 'alpha-hris-private');
+            $this->writeTenantFile($beta, 'dms', 'beta-private');
+
+            $this->assertSame('alpha-private', File::get("{$root}/{$alpha->getKey()}/dms/proof.txt"));
+            $this->assertSame('alpha-hris-private', File::get("{$root}/{$alpha->getKey()}/hris/proof.txt"));
+            $this->assertSame('beta-private', File::get("{$root}/{$beta->getKey()}/dms/proof.txt"));
+        } finally {
+            File::deleteDirectory($root);
+        }
+    }
+
     private function tenant(string $slug): Tenant
     {
         return Tenant::query()->create([
@@ -134,6 +181,30 @@ class TenantBoundaryTest extends TestCase
             'is_primary' => true,
             'verified_at' => $verified ? now() : null,
         ]);
+    }
+
+    private function enabledModule(Tenant $tenant, Module $module): TenantModule
+    {
+        return TenantModule::query()->create([
+            'tenant_id' => $tenant->getKey(),
+            'module_id' => $module->getKey(),
+            'is_enabled' => true,
+            'enabled_at' => now(),
+        ]);
+    }
+
+    private function writeTenantFile(Tenant $tenant, string $module, string $contents): void
+    {
+        $context = app(TenantContext::class);
+        $context->set($tenant);
+        $manager = app(TenantStorageManager::class);
+
+        try {
+            $manager->disk($module)->put('proof.txt', $contents);
+        } finally {
+            $manager->forget();
+            $context->forget();
+        }
     }
 
     private function throughTenantBoundary(string $host, ?string $module = null): Response

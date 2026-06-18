@@ -39,6 +39,11 @@ class TenantModule extends Model
         return $this->hasOne(TenantModuleDatabase::class);
     }
 
+    public function storage(): HasOne
+    {
+        return $this->hasOne(TenantModuleStorage::class);
+    }
+
     public function grantsAccess(): bool
     {
         return $this->is_enabled

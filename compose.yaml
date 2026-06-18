@@ -1,0 +1,119 @@
+name: kurmigo_usahaup
+
+x-app: &app
+  image: kurmigo-usahaup-app:local
+  build:
+    context: .
+    target: runtime
+  env_file:
+    - .env.docker
+  restart: unless-stopped
+  init: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  volumes:
+    - app_storage:/var/www/html/storage
+    - app_cache:/var/www/html/bootstrap/cache
+  networks:
+    - edge
+    - backend
+  depends_on:
+    central-db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  app:
+    <<: *app
+
+  queue:
+    <<: *app
+    healthcheck:
+      disable: true
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=90"]
+    stop_grace_period: 2m
+
+  scheduler:
+    <<: *app
+    healthcheck:
+      disable: true
+    command: ["php", "artisan", "schedule:work"]
+
+  web:
+    image: kurmigo-usahaup-web:local
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    init: true
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+    ports:
+      - "${USAHAUP_HTTP_BIND:-127.0.0.1:18080}:8080"
+    networks:
+      - edge
+    depends_on:
+      app:
+        condition: service_healthy
+
+  central-db:
+    image: mysql:8.4.5
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    command:
+      - --skip-name-resolve
+      - --local-infile=0
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - central_db:/var/lib/mysql
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  redis:
+    image: redis:7.4.2-alpine
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    volumes:
+      - redis_data:/data
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+networks:
+  edge:
+  backend:
+    internal: true
+
+volumes:
+  app_storage:
+  app_cache:
+  central_db:
+  redis_data:
