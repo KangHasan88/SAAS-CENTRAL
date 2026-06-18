@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Tenancy;
 
+use App\Http\Middleware\EnsureModuleEnabled;
+use App\Http\Middleware\ResolveTenant;
 use App\Models\Central\Module;
 use App\Models\Central\Tenant;
 use App\Models\Central\TenantDomain;
@@ -9,38 +11,26 @@ use App\Models\Central\TenantModule;
 use App\Models\Central\TenantModuleDatabase;
 use App\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Tests\TestCase;
 
 class TenantBoundaryTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        Route::middleware('tenant')->get('/_test/tenant', function (TenantContext $context) {
-            return response()->json(['tenant_id' => $context->tenant()->getKey()]);
-        });
-
-        Route::middleware(['tenant', 'module:hris'])->get('/_test/hris', fn () => response('allowed'));
-    }
-
     public function test_verified_host_resolves_only_its_active_tenant(): void
     {
         $tenant = $this->tenant('alpha');
         $this->domain($tenant, 'alpha.example.test');
 
-        $this->withServerVariables(['HTTP_HOST' => 'alpha.example.test'])
-            ->get('/_test/tenant')
-            ->assertOk()
-            ->assertJson(['tenant_id' => $tenant->getKey()]);
+        $response = $this->throughTenantBoundary('alpha.example.test');
 
-        $this->withServerVariables(['HTTP_HOST' => 'unknown.example.test'])
-            ->get('/_test/tenant')
-            ->assertNotFound();
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame($tenant->getKey(), json_decode($response->getContent(), true)['tenant_id']);
+        $this->assertDenied(404, fn () => $this->throughTenantBoundary('unknown.example.test'));
     }
 
     public function test_unverified_domain_and_suspended_tenant_are_denied(): void
@@ -48,16 +38,12 @@ class TenantBoundaryTest extends TestCase
         $tenant = $this->tenant('alpha');
         $this->domain($tenant, 'unverified.example.test', false);
 
-        $this->withServerVariables(['HTTP_HOST' => 'unverified.example.test'])
-            ->get('/_test/tenant')
-            ->assertNotFound();
+        $this->assertDenied(404, fn () => $this->throughTenantBoundary('unverified.example.test'));
 
         $tenant->update(['status' => 'suspended']);
         $this->domain($tenant, 'suspended.example.test');
 
-        $this->withServerVariables(['HTTP_HOST' => 'suspended.example.test'])
-            ->get('/_test/tenant')
-            ->assertNotFound();
+        $this->assertDenied(404, fn () => $this->throughTenantBoundary('suspended.example.test'));
     }
 
     public function test_module_access_is_fail_closed_and_scoped_to_tenant(): void
@@ -80,19 +66,13 @@ class TenantBoundaryTest extends TestCase
             'enabled_at' => now(),
         ]);
 
-        $this->withServerVariables(['HTTP_HOST' => 'alpha.example.test'])
-            ->get('/_test/hris')
-            ->assertOk();
+        $this->assertSame(200, $this->throughTenantBoundary('alpha.example.test', 'hris')->getStatusCode());
 
-        $this->withServerVariables(['HTTP_HOST' => 'beta.example.test'])
-            ->get('/_test/hris')
-            ->assertForbidden();
+        $this->assertDenied(403, fn () => $this->throughTenantBoundary('beta.example.test', 'hris'));
 
         $hris->update(['is_available' => false]);
 
-        $this->withServerVariables(['HTTP_HOST' => 'alpha.example.test'])
-            ->get('/_test/hris')
-            ->assertForbidden();
+        $this->assertDenied(403, fn () => $this->throughTenantBoundary('alpha.example.test', 'hris'));
     }
 
     public function test_tenant_database_secrets_are_encrypted_at_rest(): void
@@ -143,5 +123,34 @@ class TenantBoundaryTest extends TestCase
             'is_primary' => true,
             'verified_at' => $verified ? now() : null,
         ]);
+    }
+
+    private function throughTenantBoundary(string $host, ?string $module = null): Response
+    {
+        $request = Request::create("https://{$host}/workspace", 'GET');
+
+        return app(ResolveTenant::class)->handle($request, function (Request $request) use ($module): Response {
+            if ($module !== null) {
+                return app(EnsureModuleEnabled::class)->handle(
+                    $request,
+                    fn (): Response => response('allowed'),
+                    $module,
+                );
+            }
+
+            return response()->json([
+                'tenant_id' => app(TenantContext::class)->tenant()->getKey(),
+            ]);
+        });
+    }
+
+    private function assertDenied(int $status, callable $callback): void
+    {
+        try {
+            $callback();
+            $this->fail("Expected HTTP {$status} response.");
+        } catch (HttpExceptionInterface $exception) {
+            $this->assertSame($status, $exception->getStatusCode());
+        }
     }
 }
