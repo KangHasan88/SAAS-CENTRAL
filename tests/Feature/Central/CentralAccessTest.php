@@ -28,7 +28,7 @@ class CentralAccessTest extends TestCase
         $this->actingAs($admin)
             ->get('/central')
             ->assertOk()
-            ->assertSee('UsahaUp Central');
+            ->assertSee('Platform Central');
     }
 
     public function test_tenant_is_created_pending_with_disabled_module_assignments(): void
