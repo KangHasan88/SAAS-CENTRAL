@@ -1,5 +1,5 @@
 <x-central.layouts.app :title="$tenant->name">
-    <x-slot:topAction><a class="btn secondary" href="{{ route('central.tenants.index') }}">Kembali</a></x-slot:topAction>
+    <x-slot:topAction><div class="actions"><a class="btn secondary" href="{{ route('central.tenants.index') }}"><i class="bi bi-arrow-left"></i> Kembali</a><a class="btn" href="{{ route('central.tenants.edit', $tenant) }}"><i class="bi bi-pencil-square"></i> Edit tenant</a></div></x-slot:topAction>
     <div class="grid">
         <div class="card metric"><span class="muted">Status</span><strong style="font-size:20px"><span class="badge {{ $tenant->status }}">{{ $tenant->status }}</span></strong></div>
         <div class="card metric"><span class="muted">Slug</span><strong style="font-size:20px">{{ $tenant->slug }}</strong></div>
@@ -10,17 +10,17 @@
     <div class="card" style="margin-top:20px">
         <h2>Lifecycle tenant</h2>
         <div class="actions" style="margin-bottom:16px">
-            <form method="post" action="{{ route('central.tenants.status.update', $tenant) }}">
+            <form method="post" action="{{ route('central.tenants.status.update', $tenant) }}" onsubmit="return confirm('Aktifkan tenant ini?')">
                 @csrf
                 @method('put')
                 <input type="hidden" name="status" value="active">
-                <button class="btn" type="submit" @disabled($tenant->status === 'active' || ! $tenant->domains->contains(fn ($domain) => $domain->verified_at !== null))>Activate</button>
+                <button class="btn" type="submit" @disabled($tenant->status === 'active' || ! $tenant->domains->contains(fn ($domain) => $domain->verified_at !== null))><i class="bi bi-check-circle"></i> Aktifkan</button>
             </form>
-            <form method="post" action="{{ route('central.tenants.status.update', $tenant) }}">
+            <form method="post" action="{{ route('central.tenants.status.update', $tenant) }}" onsubmit="return confirm('Suspend tenant ini? Akses tenant akan dihentikan.')">
                 @csrf
                 @method('put')
                 <input type="hidden" name="status" value="suspended">
-                <button class="btn danger" type="submit" @disabled($tenant->status === 'suspended')>Suspend</button>
+                <button class="btn danger" type="submit" @disabled($tenant->status === 'suspended')><i class="bi bi-pause-circle"></i> Suspend</button>
             </form>
         </div>
         <table class="table">

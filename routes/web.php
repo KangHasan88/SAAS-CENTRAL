@@ -32,7 +32,7 @@ Route::prefix('central')->middleware(['auth', 'central.admin'])->name('central.'
         ->only(['index', 'create', 'store', 'edit', 'update'])
         ->middleware('central.permission:central.modules.manage');
     Route::resource('tenants', TenantController::class)
-        ->only(['index', 'create', 'store', 'show'])
+        ->only(['index', 'create', 'store', 'show', 'edit', 'update'])
         ->middleware('central.permission:central.tenants.manage');
     Route::put('tenants/{tenant}/domains/{domain}/verify', [TenantLifecycleController::class, 'verifyDomain'])
         ->middleware('central.permission:central.tenants.manage')

@@ -68,4 +68,41 @@ class TenantController extends Controller
             'modules' => Module::query()->where('is_available', true)->orderBy('sort_order')->get(),
         ]);
     }
+
+    public function edit(Tenant $tenant): View
+    {
+        $tenant->load('domains');
+
+        return view('central.tenants.edit', [
+            'tenant' => $tenant,
+            'primaryDomain' => $tenant->domains->firstWhere('is_primary', true),
+        ]);
+    }
+
+    public function update(Request $request, Tenant $tenant, TenantManager $manager): RedirectResponse
+    {
+        $primaryDomain = $tenant->domains()->where('is_primary', true)->first();
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'slug' => [
+                'required',
+                'alpha_dash:ascii',
+                'max:80',
+                Rule::unique('tenants', 'slug')->ignore($tenant),
+            ],
+            'host' => [
+                'required',
+                'lowercase',
+                'max:253',
+                'regex:/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/',
+                Rule::unique('tenant_domains', 'host')->ignore($primaryDomain),
+            ],
+            'timezone' => ['required', 'timezone:all'],
+        ]);
+
+        $manager->update($tenant, $validated);
+
+        return redirect()->route('central.tenants.show', $tenant)
+            ->with('status', 'Data tenant berhasil diperbarui.');
+    }
 }

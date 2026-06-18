@@ -11,7 +11,7 @@
         <div class="dms-table-wrap">
             <table class="table"><thead><tr><th>Nama</th><th>Slug</th><th>Status</th><th>Modul</th><th style="width:120px">Aksi</th></tr></thead><tbody>
             @forelse($tenants as $tenant)
-                <tr><td><strong>{{ $tenant->name }}</strong></td><td>{{ $tenant->slug }}</td><td><span class="badge {{ $tenant->status }}">{{ $tenant->status }}</span></td><td>{{ $tenant->module_assignments_count }}</td><td><a class="dms-btn dms-btn-outline dms-btn-sm" href="{{ route('central.tenants.show', $tenant) }}" title="Kelola"><i class="bi bi-sliders"></i></a></td></tr>
+                <tr><td><strong>{{ $tenant->name }}</strong></td><td>{{ $tenant->slug }}</td><td><span class="badge {{ $tenant->status }}">{{ $tenant->status }}</span></td><td>{{ $tenant->module_assignments_count }}</td><td><div class="actions"><a class="dms-btn dms-btn-outline dms-btn-sm" href="{{ route('central.tenants.show', $tenant) }}" title="Kelola" aria-label="Kelola {{ $tenant->name }}"><i class="bi bi-sliders"></i></a><a class="dms-btn dms-btn-outline dms-btn-sm" href="{{ route('central.tenants.edit', $tenant) }}" title="Edit" aria-label="Edit {{ $tenant->name }}"><i class="bi bi-pencil-square"></i></a></div></td></tr>
             @empty<tr><td colspan="5" class="muted">Belum ada tenant.</td></tr>@endforelse
             </tbody></table>
         </div>
