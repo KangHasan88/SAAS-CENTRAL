@@ -2,6 +2,7 @@
 
 namespace App\Models\Central;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,5 +23,10 @@ class TenantModuleProvisioningOperation extends Model
     public function tenantModule(): BelongsTo
     {
         return $this->belongsTo(TenantModule::class);
+    }
+
+    public function initiatedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'initiated_by_user_id');
     }
 }

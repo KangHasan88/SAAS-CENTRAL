@@ -68,4 +68,38 @@ class TenantModuleManager
             return $assignment;
         });
     }
+
+    public function updateSettings(Tenant $tenant, Module $module, array $settings, ?string $expiresAt = null): TenantModule
+    {
+        return DB::transaction(function () use ($tenant, $module, $settings, $expiresAt): TenantModule {
+            $assignment = TenantModule::query()
+                ->where('tenant_id', $tenant->getKey())
+                ->where('module_id', $module->getKey())
+                ->lockForUpdate()
+                ->first();
+
+            $assignment ??= TenantModule::query()->create([
+                'tenant_id' => $tenant->getKey(),
+                'module_id' => $module->getKey(),
+                'is_enabled' => false,
+            ]);
+
+            $oldValues = $assignment->only(['settings', 'expires_at']);
+
+            $assignment->forceFill([
+                'settings' => $settings,
+                'expires_at' => $expiresAt,
+            ])->save();
+
+            $this->audit->record(
+                'central.module.settings_updated',
+                $assignment,
+                $oldValues,
+                $assignment->only(['settings', 'expires_at']),
+                $tenant,
+            );
+
+            return $assignment;
+        });
+    }
 }

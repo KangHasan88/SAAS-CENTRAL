@@ -4,6 +4,7 @@ namespace App\Models\Central;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class TenantModule extends Model
@@ -42,6 +43,11 @@ class TenantModule extends Model
     public function storage(): HasOne
     {
         return $this->hasOne(TenantModuleStorage::class);
+    }
+
+    public function provisioningOperations(): HasMany
+    {
+        return $this->hasMany(TenantModuleProvisioningOperation::class)->latest('started_at');
     }
 
     public function grantsAccess(): bool

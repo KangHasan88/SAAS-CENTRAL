@@ -32,6 +32,8 @@ Route::prefix('central')->middleware(['auth', 'central.admin'])->name('central.'
         ->name('tenants.domains.verify');
     Route::put('tenants/{tenant}/status', [TenantLifecycleController::class, 'updateStatus'])
         ->name('tenants.status.update');
+    Route::put('tenants/{tenant}/modules/{module}/settings', [TenantModuleController::class, 'settings'])
+        ->name('tenants.modules.settings');
     Route::put('tenants/{tenant}/modules/{module}', [TenantModuleController::class, 'update'])
         ->name('tenants.modules.update');
     Route::post('tenants/{tenant}/modules/{module}/provision', [TenantModuleProvisioningController::class, 'store'])

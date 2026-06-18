@@ -59,6 +59,7 @@ class TenantController extends Controller
             'domains',
             'moduleAssignments.module',
             'moduleAssignments.databaseConnection',
+            'moduleAssignments.provisioningOperations.initiatedBy',
             'moduleAssignments.storage',
         ]);
 
