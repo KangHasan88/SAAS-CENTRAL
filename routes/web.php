@@ -4,6 +4,7 @@ use App\Http\Controllers\Central\Auth\LoginController;
 use App\Http\Controllers\Central\DashboardController;
 use App\Http\Controllers\Central\TenantController;
 use App\Http\Controllers\Central\TenantModuleController;
+use App\Http\Controllers\Central\TenantModuleProvisioningController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/central');
@@ -24,4 +25,6 @@ Route::prefix('central')->middleware(['auth', 'central.admin'])->name('central.'
     Route::resource('tenants', TenantController::class)->only(['index', 'create', 'store', 'show']);
     Route::put('tenants/{tenant}/modules/{module}', [TenantModuleController::class, 'update'])
         ->name('tenants.modules.update');
+    Route::post('tenants/{tenant}/modules/{module}/provision', [TenantModuleProvisioningController::class, 'store'])
+        ->name('tenants.modules.provision');
 });

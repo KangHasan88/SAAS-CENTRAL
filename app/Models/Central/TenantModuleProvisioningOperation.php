@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Models\Central;
+
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class TenantModuleProvisioningOperation extends Model
+{
+    use HasUuids;
+
+    protected $fillable = [
+        'tenant_module_id', 'initiated_by_user_id', 'status', 'message', 'started_at', 'finished_at',
+    ];
+
+    protected function casts(): array
+    {
+        return ['started_at' => 'immutable_datetime', 'finished_at' => 'immutable_datetime'];
+    }
+
+    public function tenantModule(): BelongsTo
+    {
+        return $this->belongsTo(TenantModule::class);
+    }
+}

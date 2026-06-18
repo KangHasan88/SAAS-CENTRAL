@@ -24,7 +24,12 @@
                     @if($assignment?->is_enabled)
                         <form method="post" action="{{ route('central.tenants.modules.update', [$tenant, $module]) }}">@csrf @method('put')<input type="hidden" name="enabled" value="0"><button class="btn danger" type="submit">Disable</button></form>
                     @else
-                        <form method="post" action="{{ route('central.tenants.modules.update', [$tenant, $module]) }}">@csrf @method('put')<input type="hidden" name="enabled" value="1"><button class="btn" type="submit" @disabled(!$databaseReady || !$storageReady)>Enable</button></form>
+                        <div class="actions">
+                            @if(!$databaseReady || !$storageReady)
+                                <form method="post" action="{{ route('central.tenants.modules.provision', [$tenant, $module]) }}">@csrf<button class="btn secondary" type="submit">Provision</button></form>
+                            @endif
+                            <form method="post" action="{{ route('central.tenants.modules.update', [$tenant, $module]) }}">@csrf @method('put')<input type="hidden" name="enabled" value="1"><button class="btn" type="submit" @disabled(!$databaseReady || !$storageReady)>Enable</button></form>
+                        </div>
                     @endif
                 </td>
             </tr>

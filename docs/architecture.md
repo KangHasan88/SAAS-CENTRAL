@@ -36,3 +36,7 @@ object storage should use a dedicated bucket or a locked prefix with scoped cred
 ## Module lifecycle
 
 The Central `modules.is_available` switch is the platform kill switch. `tenant_modules.is_enabled` is the tenant entitlement. Both must allow access, the assignment must not be disabled, and its expiry must be in the future.
+
+## Development provisioning
+
+Native development uses isolated SQLite files under `database/tenants/<tenant UUID>/<module>.sqlite` plus isolated storage roots under `storage/app/tenants/<tenant UUID>/<module>`. This is intentionally limited to non-production environments. Production provisioning must create real server-side databases and scoped storage credentials through a separate privileged workflow; the Laravel runtime account remains unprivileged.
