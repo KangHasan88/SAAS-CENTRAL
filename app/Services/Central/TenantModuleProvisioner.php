@@ -8,10 +8,10 @@ use App\Models\Central\TenantModule;
 use App\Models\Central\TenantModuleDatabase;
 use App\Models\Central\TenantModuleProvisioningOperation;
 use App\Models\Central\TenantModuleStorage;
+use App\Modules\ModuleDefinitionRegistry;
 use App\Tenancy\TenantDatabaseConfigurator;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class TenantModuleProvisioner
@@ -20,6 +20,7 @@ class TenantModuleProvisioner
         private readonly AuditLogger $audit,
         private readonly TenantDatabaseConfigurator $configurator,
         private readonly DatabaseManager $database,
+        private readonly ModuleDefinitionRegistry $definitions,
     ) {}
 
     public function provision(Tenant $tenant, Module $module, ?int $actorUserId = null): TenantModule
@@ -106,24 +107,16 @@ class TenantModuleProvisioner
 
         $assignment->setRelation('databaseConnection', $record);
         $assignment->loadMissing('module');
+        $definition = $this->definitions->forModule($assignment->module);
         $connection = $this->configurator->configure($assignment, $record);
         $this->database->purge($connection);
 
         try {
-            if (! Schema::connection($connection)->hasTable('module_installations')) {
-                Schema::connection($connection)->create('module_installations', function ($table): void {
-                    $table->id();
-                    $table->uuid('tenant_id');
-                    $table->string('module_key', 50);
-                    $table->string('schema_version', 20)->default('v1');
-                    $table->timestamps();
-                    $table->unique(['tenant_id', 'module_key']);
-                });
-            }
+            $definition->install($assignment, $connection);
 
             $this->database->connection($connection)->table('module_installations')->updateOrInsert(
                 ['tenant_id' => $assignment->tenant_id, 'module_key' => $assignment->module->key],
-                ['schema_version' => 'v1', 'updated_at' => now(), 'created_at' => now()],
+                ['schema_version' => $definition->schemaVersion(), 'updated_at' => now(), 'created_at' => now()],
             );
         } finally {
             $this->database->purge($connection);

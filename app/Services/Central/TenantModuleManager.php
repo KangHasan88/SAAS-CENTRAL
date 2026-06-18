@@ -5,12 +5,16 @@ namespace App\Services\Central;
 use App\Models\Central\Module;
 use App\Models\Central\Tenant;
 use App\Models\Central\TenantModule;
+use App\Modules\ModuleDefinitionRegistry;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class TenantModuleManager
 {
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly ModuleDefinitionRegistry $definitions,
+    ) {}
 
     public function setEnabled(Tenant $tenant, Module $module, bool $enabled): TenantModule
     {
@@ -86,8 +90,10 @@ class TenantModuleManager
 
             $oldValues = $assignment->only(['settings', 'expires_at']);
 
+            $definition = $this->definitions->forModule($module);
+
             $assignment->forceFill([
-                'settings' => $settings,
+                'settings' => array_replace_recursive($definition->defaultSettings(), $settings),
                 'expires_at' => $expiresAt,
             ])->save();
 
