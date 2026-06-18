@@ -7,6 +7,49 @@
         <div class="card metric"><span class="muted">Domain</span><strong style="font-size:16px">{{ $tenant->domains->first()?->host ?? 'Belum ada' }}</strong></div>
     </div>
 
+    <div class="card" style="margin-top:20px">
+        <h2>Lifecycle tenant</h2>
+        <div class="actions" style="margin-bottom:16px">
+            <form method="post" action="{{ route('central.tenants.status.update', $tenant) }}">
+                @csrf
+                @method('put')
+                <input type="hidden" name="status" value="active">
+                <button class="btn" type="submit" @disabled($tenant->status === 'active' || ! $tenant->domains->contains(fn ($domain) => $domain->verified_at !== null))>Activate</button>
+            </form>
+            <form method="post" action="{{ route('central.tenants.status.update', $tenant) }}">
+                @csrf
+                @method('put')
+                <input type="hidden" name="status" value="suspended">
+                <button class="btn danger" type="submit" @disabled($tenant->status === 'suspended')>Suspend</button>
+            </form>
+        </div>
+        <table class="table">
+            <thead><tr><th>Domain</th><th>Primary</th><th>Verification</th><th>Aksi</th></tr></thead>
+            <tbody>
+            @forelse($tenant->domains as $domain)
+                <tr>
+                    <td>{{ $domain->host }}</td>
+                    <td>{{ $domain->is_primary ? 'Ya' : 'Tidak' }}</td>
+                    <td><span class="badge {{ $domain->verified_at ? 'ready' : 'missing' }}">{{ $domain->verified_at ? 'verified' : 'unverified' }}</span></td>
+                    <td>
+                        @if(! $domain->verified_at)
+                            <form method="post" action="{{ route('central.tenants.domains.verify', [$tenant, $domain]) }}">
+                                @csrf
+                                @method('put')
+                                <button class="btn secondary" type="submit">Verify domain</button>
+                            </form>
+                        @else
+                            <span class="muted">{{ $domain->verified_at->timezone($tenant->timezone)->format('d M Y H:i') }}</span>
+                        @endif
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="4" class="muted">Belum ada domain.</td></tr>
+            @endforelse
+            </tbody>
+        </table>
+    </div>
+
     @php($assignments = $tenant->moduleAssignments->keyBy('module_id'))
     <div class="card" style="margin-top:20px">
         <h2>Modul tenant</h2>
