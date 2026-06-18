@@ -1,7 +1,27 @@
 <?php
 
+use App\Http\Controllers\Central\Auth\LoginController;
+use App\Http\Controllers\Central\DashboardController;
+use App\Http\Controllers\Central\TenantController;
+use App\Http\Controllers\Central\TenantModuleController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::redirect('/', '/central');
+
+Route::middleware('guest')->group(function (): void {
+    Route::get('/central/login', [LoginController::class, 'create'])->name('central.login');
+    Route::post('/central/login', [LoginController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('central.login.store');
+});
+
+Route::post('/central/logout', [LoginController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('central.logout');
+
+Route::prefix('central')->middleware(['auth', 'central.admin'])->name('central.')->group(function (): void {
+    Route::get('/', DashboardController::class)->name('dashboard');
+    Route::resource('tenants', TenantController::class)->only(['index', 'create', 'store', 'show']);
+    Route::put('tenants/{tenant}/modules/{module}', [TenantModuleController::class, 'update'])
+        ->name('tenants.modules.update');
 });
