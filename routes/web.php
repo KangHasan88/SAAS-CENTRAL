@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Central\AuditLogController;
 use App\Http\Controllers\Central\Auth\LoginController;
 use App\Http\Controllers\Central\DashboardController;
 use App\Http\Controllers\Central\ModuleController;
@@ -24,6 +25,7 @@ Route::post('/central/logout', [LoginController::class, 'destroy'])
 
 Route::prefix('central')->middleware(['auth', 'central.admin'])->name('central.')->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');
+    Route::get('audit-logs', AuditLogController::class)->name('audit-logs.index');
     Route::resource('modules', ModuleController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::resource('tenants', TenantController::class)->only(['index', 'create', 'store', 'show']);
     Route::put('tenants/{tenant}/domains/{domain}/verify', [TenantLifecycleController::class, 'verifyDomain'])
