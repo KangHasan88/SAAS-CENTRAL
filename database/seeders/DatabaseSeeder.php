@@ -2,24 +2,22 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Central\Module;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        foreach ([
+            ['key' => 'hris', 'name' => 'HRIS', 'sort_order' => 10],
+            ['key' => 'dms', 'name' => 'Document Management', 'sort_order' => 20],
+            ['key' => 'koperasi', 'name' => 'Koperasi', 'sort_order' => 30],
+        ] as $module) {
+            Module::query()->updateOrCreate(
+                ['key' => $module['key']],
+                $module + ['is_available' => true],
+            );
+        }
     }
 }
