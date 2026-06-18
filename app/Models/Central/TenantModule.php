@@ -42,6 +42,7 @@ class TenantModule extends Model
     public function grantsAccess(): bool
     {
         return $this->is_enabled
+            && $this->enabled_at !== null
             && $this->disabled_at === null
             && ($this->expires_at === null || $this->expires_at->isFuture());
     }

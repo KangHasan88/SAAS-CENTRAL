@@ -41,6 +41,8 @@ class TenantDatabaseManager
 
         $name = 'tenant_'.hash('sha256', $assignment->tenant_id.':'.$moduleKey);
 
+        $this->disconnect();
+
         Config::set("database.connections.{$name}", array_filter([
             'driver' => $record->driver,
             'host' => $record->host,
@@ -52,13 +54,20 @@ class TenantDatabaseManager
             'collation' => 'utf8mb4_unicode_ci',
             'prefix' => '',
             'strict' => true,
-            'options' => $record->options ?? [],
+            'options' => config("tenancy.database_options.{$record->driver}", []),
         ], static fn ($value) => $value !== null));
 
-        $this->disconnect();
         $this->database->purge($name);
-        $this->database->connection($name)->getPdo();
-        $this->activeConnection = $name;
+
+        try {
+            $this->database->connection($name)->getPdo();
+            $this->activeConnection = $name;
+        } catch (\Throwable $exception) {
+            $this->database->purge($name);
+            Config::set("database.connections.{$name}", null);
+
+            throw $exception;
+        }
 
         return $name;
     }

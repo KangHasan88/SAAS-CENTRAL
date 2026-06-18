@@ -59,7 +59,7 @@ class TenantBoundaryTest extends TestCase
             'is_available' => true,
         ]);
 
-        TenantModule::query()->create([
+        $alphaHris = TenantModule::query()->create([
             'tenant_id' => $alpha->getKey(),
             'module_id' => $hris->getKey(),
             'is_enabled' => true,
@@ -70,6 +70,17 @@ class TenantBoundaryTest extends TestCase
 
         $this->assertDenied(403, fn () => $this->throughTenantBoundary('beta.example.test', 'hris'));
 
+        $alphaHris->update([
+            'is_enabled' => false,
+            'disabled_at' => now(),
+        ]);
+        $this->assertDenied(403, fn () => $this->throughTenantBoundary('alpha.example.test', 'hris'));
+
+        $alphaHris->update([
+            'is_enabled' => true,
+            'enabled_at' => now(),
+            'disabled_at' => null,
+        ]);
         $hris->update(['is_available' => false]);
 
         $this->assertDenied(403, fn () => $this->throughTenantBoundary('alpha.example.test', 'hris'));

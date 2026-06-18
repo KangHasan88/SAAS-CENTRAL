@@ -63,7 +63,7 @@ return new class extends Migration
             $table->text('database');
             $table->text('username');
             $table->text('password');
-            $table->json('options')->nullable();
+            $table->text('options')->nullable();
             $table->timestamp('provisioned_at')->nullable();
             $table->timestamp('last_migrated_at')->nullable();
             $table->timestamps();
