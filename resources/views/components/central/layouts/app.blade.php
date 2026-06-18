@@ -414,6 +414,27 @@
             max-width: 520px;
             min-height: 66px;
         }
+        .module-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+        .module-card { min-width: 0; overflow: hidden; border: 1px solid #dfe8f3; border-radius: 8px; background: #fff; box-shadow: var(--k-shadow-sm); }
+        .module-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; padding: .9rem 1rem .75rem; border-bottom: 1px solid #e7eef7; background: linear-gradient(180deg, #fbfdff 0%, #fff 100%); }
+        .module-card-title { display: flex; align-items: flex-start; gap: .65rem; min-width: 0; }
+        .module-card-icon { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: var(--k-blue); background: var(--k-blue-light); }
+        .module-card-title strong { display: block; color: var(--k-blue-darker); font-size: var(--k-font-md); line-height: 1.25; }
+        .module-card-key { color: var(--k-gray-500); font-size: var(--k-font-xs); font-weight: 600; margin-top: .15rem; }
+        .module-readiness { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid #e7eef7; }
+        .module-readiness-item { min-width: 0; padding: .7rem 1rem; border-right: 1px solid #edf2f7; }
+        .module-readiness-item:last-child { border-right: 0; }
+        .module-readiness-label { display: block; color: var(--k-gray-500); font-size: .65rem; font-weight: 700; text-transform: uppercase; margin-bottom: .28rem; }
+        .module-readiness-meta { display: block; color: var(--k-gray-500); font-size: .68rem; margin-top: .2rem; }
+        .module-card-actions { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; padding: .75rem 1rem; }
+        .module-card-actions form { margin: 0; }
+        .module-settings { border-top: 1px solid #e7eef7; background: #fbfdff; }
+        .module-settings summary { display: flex; align-items: center; gap: .45rem; padding: .72rem 1rem; color: var(--k-blue); font-size: var(--k-font-sm); font-weight: 800; cursor: pointer; list-style: none; }
+        .module-settings summary::-webkit-details-marker { display: none; }
+        .module-settings summary::after { content: "\F282"; font-family: bootstrap-icons; margin-left: auto; transition: transform .18s ease; }
+        .module-settings[open] summary::after { transform: rotate(180deg); }
+        .module-settings-form { padding: .15rem 1rem 1rem; }
+        .module-empty { grid-column: 1 / -1; }
         .logout {
             min-height: 30px;
             background: #fff;
@@ -432,17 +453,21 @@
             .field, .field.span-8, .field.span-4 { grid-column: 1 / -1; }
             .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .checks, .choice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .module-grid { grid-template-columns: 1fr; }
         }
         @media(max-width:760px) {
             .sidebar { position: static; width: 100%; height: auto; }
             .content { margin-left: 0; }
             .shell { display: block; }
-            .grid, .stats-grid, .checks, .choice-grid { grid-template-columns: 1fr; }
+            .grid, .stats-grid, .checks, .choice-grid, .module-grid { grid-template-columns: 1fr; }
             .form-grid { grid-template-columns: 1fr; }
             .field, .field.full, .field.span-8, .field.span-4, .form-intro, .form-section, .form-actions { grid-column: 1; }
             .form-section { grid-template-columns: 1fr; padding: .78rem; }
             .filter-grid { grid-template-columns: 1fr; }
             .section-header { flex-direction: column; }
+            .module-readiness { grid-template-columns: 1fr; }
+            .module-readiness-item { border-right: 0; border-bottom: 1px solid #edf2f7; }
+            .module-readiness-item:last-child { border-bottom: 0; }
             .topbar { align-items: flex-start; flex-direction: column; gap: .75rem; }
             .content-area { padding: 1rem; }
         }

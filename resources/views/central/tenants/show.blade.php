@@ -52,58 +52,73 @@
 
     @php($assignments = $tenant->moduleAssignments->keyBy('module_id'))
     <div class="card" style="margin-top:20px">
-        <h2>Modul tenant</h2>
-        <table class="table"><thead><tr><th>Modul</th><th>Database</th><th>Storage</th><th>Provisioning</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Modul tenant</h2>
+                <p class="section-subtitle">Database, storage, provisioning, akses, dan settings dikelola terpisah untuk setiap modul.</p>
+            </div>
+            <span class="badge pending">{{ $modules->count() }} modul tersedia</span>
+        </div>
+        <div class="module-grid">
         @foreach($modules as $module)
             @php($assignment = $assignments->get($module->id))
             @php($databaseReady = (bool) $assignment?->databaseConnection?->provisioned_at)
             @php($storageReady = (bool) $assignment?->storage?->isReady())
             @php($latestOperation = $assignment?->provisioningOperations?->first())
-            <tr>
-                <td><strong>{{ $module->name }}</strong><div class="muted">{{ $module->key }}</div></td>
-                <td><span class="badge {{ $databaseReady ? 'ready' : 'missing' }}">{{ $databaseReady ? 'ready' : 'belum siap' }}</span></td>
-                <td><span class="badge {{ $storageReady ? 'ready' : 'missing' }}">{{ $storageReady ? 'ready' : 'belum siap' }}</span></td>
-                <td>
-                    @if($latestOperation)
-                        <span class="badge {{ $latestOperation->status === 'succeeded' ? 'ready' : ($latestOperation->status === 'failed' ? 'missing' : 'pending') }}">{{ $latestOperation->status }}</span>
-                        <div class="muted">{{ $latestOperation->started_at?->timezone($tenant->timezone)->format('d M Y H:i') }}</div>
-                    @else
-                        <span class="muted">Belum ada</span>
-                    @endif
-                </td>
-                <td><span class="badge {{ $assignment?->is_enabled ? 'active' : 'pending' }}">{{ $assignment?->is_enabled ? 'enabled' : 'disabled' }}</span></td>
-                <td>
+            <article class="module-card">
+                <div class="module-card-head">
+                    <div class="module-card-title">
+                        <span class="module-card-icon"><i class="bi bi-grid"></i></span>
+                        <div><strong>{{ $module->name }}</strong><div class="module-card-key">{{ $module->key }}</div></div>
+                    </div>
+                    <span class="badge {{ $assignment?->is_enabled ? 'active' : 'pending' }}">{{ $assignment?->is_enabled ? 'Aktif' : 'Nonaktif' }}</span>
+                </div>
+                <div class="module-readiness">
+                    <div class="module-readiness-item"><span class="module-readiness-label">Database</span><span class="badge {{ $databaseReady ? 'ready' : 'missing' }}">{{ $databaseReady ? 'Siap' : 'Belum siap' }}</span></div>
+                    <div class="module-readiness-item"><span class="module-readiness-label">Storage</span><span class="badge {{ $storageReady ? 'ready' : 'missing' }}">{{ $storageReady ? 'Siap' : 'Belum siap' }}</span></div>
+                    <div class="module-readiness-item">
+                        <span class="module-readiness-label">Provisioning</span>
+                        @if($latestOperation)
+                            <span class="badge {{ $latestOperation->status === 'succeeded' ? 'ready' : ($latestOperation->status === 'failed' ? 'missing' : 'pending') }}">{{ $latestOperation->status }}</span>
+                            <span class="module-readiness-meta">{{ $latestOperation->started_at?->timezone($tenant->timezone)->format('d M Y H:i') }}</span>
+                        @else
+                            <span class="muted">Belum ada</span>
+                        @endif
+                    </div>
+                </div>
+                <div class="module-card-actions">
                     @if($assignment?->is_enabled)
-                        <form method="post" action="{{ route('central.tenants.modules.update', [$tenant, $module]) }}">@csrf @method('put')<input type="hidden" name="enabled" value="0"><button class="btn danger" type="submit">Disable</button></form>
+                        <form method="post" action="{{ route('central.tenants.modules.update', [$tenant, $module]) }}" onsubmit="return confirm('Nonaktifkan modul {{ $module->name }} untuk tenant ini?')">@csrf @method('put')<input type="hidden" name="enabled" value="0"><button class="btn danger" type="submit"><i class="bi bi-pause-circle"></i> Nonaktifkan</button></form>
                     @else
-                        <div class="actions">
-                            @if(!$databaseReady || !$storageReady)
-                                <form method="post" action="{{ route('central.tenants.modules.provision', [$tenant, $module]) }}">@csrf<button class="btn secondary" type="submit">Provision</button></form>
-                            @endif
-                            <form method="post" action="{{ route('central.tenants.modules.update', [$tenant, $module]) }}">@csrf @method('put')<input type="hidden" name="enabled" value="1"><button class="btn" type="submit" @disabled(!$databaseReady || !$storageReady)>Enable</button></form>
-                        </div>
+                        @if(!$databaseReady || !$storageReady)
+                            <form method="post" action="{{ route('central.tenants.modules.provision', [$tenant, $module]) }}" onsubmit="return confirm('Mulai provisioning database dan storage untuk modul {{ $module->name }}?')">@csrf<button class="btn secondary" type="submit"><i class="bi bi-database-gear"></i> Provisioning</button></form>
+                        @endif
+                        <form method="post" action="{{ route('central.tenants.modules.update', [$tenant, $module]) }}">@csrf @method('put')<input type="hidden" name="enabled" value="1"><button class="btn" type="submit" @disabled(!$databaseReady || !$storageReady)><i class="bi bi-play-circle"></i> Aktifkan</button></form>
                     @endif
-                </td>
-            </tr>
-            <tr>
-                <td colspan="6">
-                    <form method="post" action="{{ route('central.tenants.modules.settings', [$tenant, $module]) }}" class="form-grid">
+                </div>
+                <details class="module-settings" @if($errors->any() && old('_module_id') == $module->id) open @endif>
+                    <summary><i class="bi bi-sliders"></i> Pengaturan modul</summary>
+                    <form method="post" action="{{ route('central.tenants.modules.settings', [$tenant, $module]) }}" class="form-grid module-settings-form">
                         @csrf
                         @method('put')
-                        <label class="field">
+                        <input type="hidden" name="_module_id" value="{{ $module->id }}">
+                        <label class="field full">
                             <span>Expiry akses</span>
-                            <input name="expires_at" type="datetime-local" value="{{ old('expires_at', $assignment?->expires_at?->timezone($tenant->timezone)->format('Y-m-d\TH:i')) }}">
+                            <input name="expires_at" type="datetime-local" value="{{ old('_module_id') == $module->id ? old('expires_at') : $assignment?->expires_at?->timezone($tenant->timezone)->format('Y-m-d\TH:i') }}">
                         </label>
                         <label class="field full">
                             <span>Settings JSON</span>
-                            <textarea name="settings_json" rows="4" style="width:100%;padding:11px;border:1px solid #cbd7e5;border-radius:8px;background:#fff">{{ old('settings_json', json_encode($assignment?->settings ?? [], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)) }}</textarea>
+                            <textarea name="settings_json" rows="4">{{ old('_module_id') == $module->id ? old('settings_json') : json_encode($assignment?->settings ?? [], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</textarea>
                             <small class="muted">Isi JSON object, misalnya {"max_users": 25}. Settings ini scoped khusus tenant dan modul ini.</small>
                         </label>
-                        <div class="field full"><button class="btn secondary" type="submit">Simpan settings {{ $module->key }}</button></div>
+                        <div class="form-actions"><button class="btn" type="submit"><i class="bi bi-check-circle"></i> Simpan pengaturan</button></div>
                     </form>
-                </td>
-            </tr>
+                </details>
+            </article>
         @endforeach
-        </tbody></table>
+        @if($modules->isEmpty())
+            <div class="empty-state module-empty"><i class="bi bi-grid"></i><strong>Belum ada modul tersedia</strong><span>Tambahkan modul melalui registry Central.</span></div>
+        @endif
+        </div>
     </div>
 </x-central.layouts.app>

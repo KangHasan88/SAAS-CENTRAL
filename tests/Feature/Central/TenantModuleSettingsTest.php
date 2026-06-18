@@ -59,4 +59,22 @@ class TenantModuleSettingsTest extends TestCase
             'module_id' => $module->getKey(),
         ]);
     }
+
+    public function test_tenant_detail_renders_each_available_module_as_a_separate_card(): void
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_central_admin' => true, 'status' => 'active'])->save();
+        $tenant = Tenant::query()->create(['name' => 'Alpha', 'slug' => 'alpha', 'status' => 'pending']);
+        Module::query()->create(['key' => 'dms', 'name' => 'Document Management', 'is_available' => true]);
+        Module::query()->create(['key' => 'koperasi', 'name' => 'Koperasi', 'is_available' => true]);
+
+        $this->actingAs($admin)
+            ->get(route('central.tenants.show', $tenant))
+            ->assertOk()
+            ->assertSee('class="module-grid"', false)
+            ->assertSeeInOrder(['Document Management', 'Koperasi'])
+            ->assertSee('class="module-card"', false)
+            ->assertSee('Pengaturan modul')
+            ->assertSee('Simpan pengaturan');
+    }
 }
