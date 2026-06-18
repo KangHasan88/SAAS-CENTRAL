@@ -25,17 +25,28 @@ Route::post('/central/logout', [LoginController::class, 'destroy'])
 
 Route::prefix('central')->middleware(['auth', 'central.admin'])->name('central.')->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');
-    Route::get('audit-logs', AuditLogController::class)->name('audit-logs.index');
-    Route::resource('modules', ModuleController::class)->only(['index', 'create', 'store', 'edit', 'update']);
-    Route::resource('tenants', TenantController::class)->only(['index', 'create', 'store', 'show']);
+    Route::get('audit-logs', AuditLogController::class)
+        ->middleware('central.permission:central.audit.view')
+        ->name('audit-logs.index');
+    Route::resource('modules', ModuleController::class)
+        ->only(['index', 'create', 'store', 'edit', 'update'])
+        ->middleware('central.permission:central.modules.manage');
+    Route::resource('tenants', TenantController::class)
+        ->only(['index', 'create', 'store', 'show'])
+        ->middleware('central.permission:central.tenants.manage');
     Route::put('tenants/{tenant}/domains/{domain}/verify', [TenantLifecycleController::class, 'verifyDomain'])
+        ->middleware('central.permission:central.tenants.manage')
         ->name('tenants.domains.verify');
     Route::put('tenants/{tenant}/status', [TenantLifecycleController::class, 'updateStatus'])
+        ->middleware('central.permission:central.tenants.manage')
         ->name('tenants.status.update');
     Route::put('tenants/{tenant}/modules/{module}/settings', [TenantModuleController::class, 'settings'])
+        ->middleware('central.permission:central.modules.manage')
         ->name('tenants.modules.settings');
     Route::put('tenants/{tenant}/modules/{module}', [TenantModuleController::class, 'update'])
+        ->middleware('central.permission:central.modules.manage')
         ->name('tenants.modules.update');
     Route::post('tenants/{tenant}/modules/{module}/provision', [TenantModuleProvisioningController::class, 'store'])
+        ->middleware('central.permission:central.modules.manage')
         ->name('tenants.modules.provision');
 });

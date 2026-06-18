@@ -15,9 +15,9 @@
         <div class="brand">UsahaUp Central</div>
         <nav class="nav">
             <a href="{{ route('central.dashboard') }}">Dashboard</a>
-            <a href="{{ route('central.tenants.index') }}">Tenant</a>
-            <a href="{{ route('central.modules.index') }}">Modul</a>
-            <a href="{{ route('central.audit-logs.index') }}">Audit Log</a>
+            @if(auth()->user()->hasCentralPermission('central.tenants.manage'))<a href="{{ route('central.tenants.index') }}">Tenant</a>@endif
+            @if(auth()->user()->hasCentralPermission('central.modules.manage'))<a href="{{ route('central.modules.index') }}">Modul</a>@endif
+            @if(auth()->user()->hasCentralPermission('central.audit.view'))<a href="{{ route('central.audit-logs.index') }}">Audit Log</a>@endif
         </nav>
         <form method="post" action="{{ route('central.logout') }}" style="margin-top:36px">
             @csrf

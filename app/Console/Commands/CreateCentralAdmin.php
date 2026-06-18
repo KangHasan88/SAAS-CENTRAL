@@ -37,6 +37,8 @@ class CreateCentralAdmin extends Command
         $user->fill(['name' => $name, 'password' => $password]);
         $user->forceFill([
             'is_central_admin' => true,
+            'central_role' => 'super_admin',
+            'central_permissions' => ['*'],
             'status' => 'active',
             'email_verified_at' => now(),
         ])->save();

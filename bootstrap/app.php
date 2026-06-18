@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureModuleEnabled;
 use App\Http\Middleware\FlushTenantResources;
 use App\Http\Middleware\RequireCentralAdmin;
+use App\Http\Middleware\RequireCentralPermission;
 use App\Http\Middleware\ResolveTenant;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -22,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'tenant' => ResolveTenant::class,
             'module' => EnsureModuleEnabled::class,
             'central.admin' => RequireCentralAdmin::class,
+            'central.permission' => RequireCentralPermission::class,
         ]);
 
     })

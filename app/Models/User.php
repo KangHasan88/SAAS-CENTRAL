@@ -22,6 +22,7 @@ class User extends Authenticatable
             'email_verified_at' => 'immutable_datetime',
             'last_login_at' => 'immutable_datetime',
             'is_central_admin' => 'boolean',
+            'central_permissions' => 'array',
             'password' => 'hashed',
         ];
     }
@@ -29,5 +30,20 @@ class User extends Authenticatable
     public function canAccessCentral(): bool
     {
         return $this->is_central_admin && $this->status === 'active';
+    }
+
+    public function hasCentralPermission(string $permission): bool
+    {
+        if (! $this->canAccessCentral()) {
+            return false;
+        }
+
+        if ($this->central_role === null || $this->central_role === 'super_admin') {
+            return true;
+        }
+
+        $permissions = $this->central_permissions ?? [];
+
+        return in_array('*', $permissions, true) || in_array($permission, $permissions, true);
     }
 }
