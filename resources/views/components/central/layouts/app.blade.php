@@ -257,8 +257,44 @@
             row-gap: .82rem;
             align-items: start;
         }
+        .form-card { row-gap: 1rem; }
+        .form-intro {
+            grid-column: 1 / -1;
+            border-bottom: 1px solid #e7eef7;
+            padding-bottom: .82rem;
+            margin-bottom: .12rem;
+        }
+        .form-section {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            gap: .82rem 1rem;
+            padding: .92rem;
+            border: 1px solid #e3ebf5;
+            border-radius: 8px;
+            background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+        }
+        .form-section-head {
+            grid-column: 1 / -1;
+            display: grid;
+            gap: .15rem;
+            margin-bottom: .08rem;
+        }
+        .section-kicker {
+            color: var(--k-blue-darker);
+            font-size: var(--k-font-sm);
+            font-weight: 800;
+        }
+        .form-section-head p {
+            margin: 0;
+            color: var(--k-gray-500);
+            font-size: .75rem;
+            font-weight: 500;
+        }
         .field { min-width: 0; grid-column: span 6; color: var(--k-gray-700); font-size: var(--k-font-sm); font-weight: 700; display: grid; gap: .3rem; }
         .field.full { grid-column: 1 / -1; }
+        .field.span-8 { grid-column: span 8; }
+        .field.span-4 { grid-column: span 4; }
         .field input, .field select, .field textarea {
             width: 100%;
             min-height: 40px;
@@ -277,6 +313,27 @@
             box-shadow: 0 0 0 3px rgba(18, 59, 122, .10);
         }
         .field textarea { resize: vertical; }
+        .form-actions {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: .55rem;
+            padding-top: .1rem;
+        }
+        .form-note {
+            grid-column: 1 / -1;
+            display: inline-flex;
+            gap: .38rem;
+            align-items: flex-start;
+            color: #52657d;
+            background: #f8fbff;
+            border: 1px solid #e3ebf5;
+            border-radius: 8px;
+            padding: .58rem .7rem;
+            font-size: var(--k-font-xs);
+            font-weight: 700;
+        }
+        .form-note i { color: var(--k-blue); margin-top: .02rem; }
         .checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
         .checks label {
             display: flex;
@@ -290,6 +347,72 @@
             color: var(--k-gray-700);
             font-size: var(--k-font-sm);
             font-weight: 700;
+        }
+        .choice-grid {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: .62rem;
+        }
+        .choice-card {
+            position: relative;
+            min-height: 78px;
+            display: flex;
+            align-items: flex-start;
+            gap: .7rem;
+            padding: .72rem .82rem;
+            border: 1px solid #dbe6f3;
+            border-radius: 8px;
+            background: #fff;
+            color: var(--k-gray-700);
+            cursor: pointer;
+            transition: all .18s ease;
+            box-shadow: var(--k-shadow-sm);
+        }
+        .choice-card:hover {
+            border-color: var(--k-blue);
+            background: #fbfdff;
+            box-shadow: var(--k-shadow-blue);
+            transform: translateY(-1px);
+        }
+        .choice-card input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .choice-check {
+            flex: 0 0 30px;
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--k-gray-300);
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            color: transparent;
+            transition: all .18s ease;
+            margin-top: .05rem;
+        }
+        .choice-content { display: grid; gap: .16rem; min-width: 0; }
+        .choice-title { color: var(--k-blue-darker); font-size: var(--k-font-sm); font-weight: 800; line-height: 1.25; }
+        .choice-desc { color: var(--k-gray-500); font-size: var(--k-font-xs); font-weight: 600; line-height: 1.35; }
+        .choice-card:has(input:checked) {
+            border-color: var(--k-blue);
+            background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+            box-shadow: var(--k-shadow-blue);
+        }
+        .choice-card input:checked ~ .choice-check {
+            background: linear-gradient(135deg, var(--k-blue-darker), var(--k-blue));
+            border-color: var(--k-blue);
+            color: #fff;
+        }
+        .choice-card input:focus-visible ~ .choice-check { box-shadow: 0 0 0 3px rgba(18, 59, 122, .14); }
+        .choice-card-inline {
+            max-width: 520px;
+            min-height: 66px;
         }
         .logout {
             min-height: 30px;
@@ -306,17 +429,18 @@
 
         @media(max-width:1100px) {
             .grid, .stats-grid { grid-template-columns: repeat(2, 1fr); }
-            .field { grid-column: 1 / -1; }
+            .field, .field.span-8, .field.span-4 { grid-column: 1 / -1; }
             .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .checks, .choice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         @media(max-width:760px) {
             .sidebar { position: static; width: 100%; height: auto; }
             .content { margin-left: 0; }
             .shell { display: block; }
-            .grid, .stats-grid, .checks { grid-template-columns: 1fr; }
+            .grid, .stats-grid, .checks, .choice-grid { grid-template-columns: 1fr; }
             .form-grid { grid-template-columns: 1fr; }
-            .field, .field.full { grid-column: 1; }
+            .field, .field.full, .field.span-8, .field.span-4, .form-intro, .form-section, .form-actions { grid-column: 1; }
+            .form-section { grid-template-columns: 1fr; padding: .78rem; }
             .filter-grid { grid-template-columns: 1fr; }
             .section-header { flex-direction: column; }
             .topbar { align-items: flex-start; flex-direction: column; gap: .75rem; }
