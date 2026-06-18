@@ -32,6 +32,11 @@ class Tenant extends Model
         return $this->hasMany(TenantModule::class);
     }
 
+    public function users(): HasMany
+    {
+        return $this->hasMany(TenantUser::class);
+    }
+
     public function isActive(): bool
     {
         return $this->status === 'active' && $this->suspended_at === null;
