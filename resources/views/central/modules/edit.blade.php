@@ -5,6 +5,10 @@
         <form method="post" action="{{ route('central.modules.update', $module) }}" class="form-grid">
             @csrf
             @method('put')
+            <div class="field full">
+                <h2>Metadata modul</h2>
+                <div class="muted">Ubah nama, deskripsi, urutan, dan availability platform tanpa mengubah key teknis.</div>
+            </div>
             <label class="field">
                 <span>Key modul</span>
                 <input value="{{ $module->key }}" disabled>
@@ -26,7 +30,7 @@
                 <span>Deskripsi</span>
                 <input name="description" value="{{ old('description', $module->description) }}">
             </label>
-            <div class="field full"><button class="btn" type="submit">Update modul</button></div>
+            <div class="field full"><div class="actions"><button class="btn" type="submit"><i class="bi bi-save"></i> Update modul</button></div></div>
         </form>
     </div>
 </x-central.layouts.app>
