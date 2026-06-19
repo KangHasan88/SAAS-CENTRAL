@@ -61,7 +61,37 @@ class TenantModuleToggleTest extends TestCase
         ]);
     }
 
-    private function fixtures(): array
+    public function test_ready_module_cannot_be_enabled_before_domain_is_verified(): void
+    {
+        [$admin, $tenant, $module, $assignment] = $this->fixtures(false);
+
+        TenantModuleDatabase::query()->create([
+            'tenant_module_id' => $assignment->getKey(),
+            'driver' => 'mysql',
+            'host' => '127.0.0.1',
+            'port' => 3306,
+            'database' => 'tenant_hris',
+            'username' => 'tenant_hris',
+            'password' => 'secret-value',
+            'provisioned_at' => now(),
+        ]);
+        TenantModuleStorage::query()->create([
+            'tenant_module_id' => $assignment->getKey(),
+            'driver' => 'local',
+            'status' => 'ready',
+            'provisioned_at' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->from(route('central.tenants.show', $tenant))
+            ->put(route('central.tenants.modules.update', [$tenant, $module]), ['enabled' => true])
+            ->assertRedirect(route('central.tenants.show', $tenant))
+            ->assertSessionHasErrors('enabled');
+
+        $this->assertFalse($assignment->fresh()->is_enabled);
+    }
+
+    private function fixtures(bool $verifiedDomain = true): array
     {
         $admin = User::factory()->create();
         $admin->forceFill(['is_central_admin' => true, 'status' => 'active'])->save();
@@ -69,6 +99,11 @@ class TenantModuleToggleTest extends TestCase
             'name' => 'Alpha',
             'slug' => 'alpha',
             'status' => 'pending',
+        ]);
+        $tenant->domains()->create([
+            'host' => 'alpha.example.test',
+            'is_primary' => true,
+            'verified_at' => $verifiedDomain ? now() : null,
         ]);
         $module = Module::query()->create([
             'key' => 'hris',

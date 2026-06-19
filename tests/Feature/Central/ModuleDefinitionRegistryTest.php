@@ -68,6 +68,11 @@ class ModuleDefinitionRegistryTest extends TestCase
         $admin = User::factory()->create();
         $admin->forceFill(['is_central_admin' => true, 'status' => 'active'])->save();
         $tenant = Tenant::query()->create(['name' => 'Alpha', 'slug' => 'alpha', 'status' => 'pending']);
+        $tenant->domains()->create([
+            'host' => 'alpha.example.test',
+            'is_primary' => true,
+            'verified_at' => now(),
+        ]);
         $module = Module::query()->create(['key' => 'crm', 'name' => 'CRM', 'is_available' => true]);
 
         try {

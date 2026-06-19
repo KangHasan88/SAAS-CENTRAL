@@ -34,6 +34,12 @@ class TenantModuleManager
             $oldValues = $assignment->only(['is_enabled', 'enabled_at', 'disabled_at']);
 
             if ($enabled) {
+                if (! $tenant->domains()->whereNotNull('verified_at')->exists()) {
+                    throw ValidationException::withMessages([
+                        'enabled' => 'Verifikasi domain tenant sebelum mengaktifkan modul.',
+                    ]);
+                }
+
                 $assignment->loadMissing(['databaseConnection', 'storage']);
 
                 if (! $module->is_available) {

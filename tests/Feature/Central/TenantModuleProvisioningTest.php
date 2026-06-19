@@ -34,6 +34,11 @@ class TenantModuleProvisioningTest extends TestCase
             'slug' => 'alpha',
             'status' => 'pending',
         ]);
+        $tenant->domains()->create([
+            'host' => 'alpha.example.test',
+            'is_primary' => true,
+            'verified_at' => now(),
+        ]);
         $module = Module::query()->create([
             'key' => 'hris',
             'name' => 'HRIS',
@@ -67,5 +72,26 @@ class TenantModuleProvisioningTest extends TestCase
             File::deleteDirectory($databaseRoot);
             File::deleteDirectory($storageRoot);
         }
+    }
+
+    public function test_module_cannot_be_provisioned_before_domain_is_verified(): void
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_central_admin' => true, 'status' => 'active'])->save();
+        $tenant = Tenant::query()->create(['name' => 'Alpha', 'slug' => 'alpha', 'status' => 'pending']);
+        $tenant->domains()->create(['host' => 'alpha.example.test', 'is_primary' => true]);
+        $module = Module::query()->create(['key' => 'hris', 'name' => 'HRIS', 'is_available' => true]);
+
+        $this->actingAs($admin)
+            ->from(route('central.tenants.show', $tenant))
+            ->post(route('central.tenants.modules.provision', [$tenant, $module]))
+            ->assertRedirect(route('central.tenants.show', $tenant))
+            ->assertSessionHasErrors('module');
+
+        $this->assertDatabaseMissing('tenant_modules', [
+            'tenant_id' => $tenant->getKey(),
+            'module_id' => $module->getKey(),
+        ]);
+        $this->assertDatabaseCount('tenant_module_provisioning_operations', 0);
     }
 }

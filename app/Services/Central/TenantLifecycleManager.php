@@ -55,6 +55,19 @@ class TenantLifecycleManager
                     ]);
                 }
 
+                $hasIncompleteModule = $tenant->moduleAssignments()
+                    ->with(['databaseConnection', 'storage'])
+                    ->get()
+                    ->contains(fn ($assignment): bool => ! $assignment->is_enabled
+                        || ! $assignment->databaseConnection?->provisioned_at
+                        || ! $assignment->storage?->isReady());
+
+                if ($hasIncompleteModule) {
+                    throw ValidationException::withMessages([
+                        'status' => 'Selesaikan provisioning dan aktifkan seluruh modul tenant sebelum mengaktifkan tenant.',
+                    ]);
+                }
+
                 $tenant->forceFill([
                     'status' => 'active',
                     'activated_at' => $tenant->activated_at ?? now(),

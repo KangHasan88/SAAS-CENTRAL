@@ -25,6 +25,12 @@ class TenantModuleProvisioner
 
     public function provision(Tenant $tenant, Module $module, ?int $actorUserId = null): TenantModule
     {
+        if (! $tenant->domains()->whereNotNull('verified_at')->exists()) {
+            throw ValidationException::withMessages([
+                'module' => 'Verifikasi domain tenant sebelum melakukan provisioning modul.',
+            ]);
+        }
+
         if (! $module->is_available) {
             throw ValidationException::withMessages(['module' => 'Modul sedang dinonaktifkan oleh platform.']);
         }
