@@ -22,6 +22,11 @@ final class RemoteModuleClient
         return $this->post('/module-health/callback', $signedPayload);
     }
 
+    public function verifyLaunch(array $signedLaunchPayload): array
+    {
+        return $this->post('/module-launch/verify', $signedLaunchPayload);
+    }
+
     private function post(string $path, array $payload): array
     {
         $lastError = 'Callback failed.';

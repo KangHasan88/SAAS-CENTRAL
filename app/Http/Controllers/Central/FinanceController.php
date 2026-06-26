@@ -138,13 +138,15 @@ class FinanceController extends Controller
     {
         return Payment::query()
             ->when($filters['payment_q'] ?? null, function ($query, string $search): void {
-                $query->where(function ($query) use ($search): void {
-                    $query->where('reference', 'like', "%{$search}%")
-                        ->orWhereHas('tenant', function ($query) use ($search): void {
-                            $query->where('name', 'like', "%{$search}%")
-                                ->orWhere('slug', 'like', "%{$search}%");
+                $escapedSearch = $this->escapeLike($search);
+
+                $query->where(function ($query) use ($escapedSearch): void {
+                    $query->where('reference', 'like', "%{$escapedSearch}%")
+                        ->orWhereHas('tenant', function ($query) use ($escapedSearch): void {
+                            $query->where('name', 'like', "%{$escapedSearch}%")
+                                ->orWhere('slug', 'like', "%{$escapedSearch}%");
                         })
-                        ->orWhereHas('invoice', fn ($query) => $query->where('number', 'like', "%{$search}%"));
+                        ->orWhereHas('invoice', fn ($query) => $query->where('number', 'like', "%{$escapedSearch}%"));
                 });
             })
             ->when($filters['payment_status'] ?? null, fn ($query, string $status) => $query->where('status', $status))
@@ -157,15 +159,22 @@ class FinanceController extends Controller
             ->whereIn('status', ['issued', 'overdue', 'partial'])
             ->whereColumn('paid_cents', '<', 'total_cents')
             ->when($filters['receivable_q'] ?? null, function ($query, string $search): void {
-                $query->where(function ($query) use ($search): void {
-                    $query->where('number', 'like', "%{$search}%")
-                        ->orWhereHas('tenant', function ($query) use ($search): void {
-                            $query->where('name', 'like', "%{$search}%")
-                                ->orWhere('slug', 'like', "%{$search}%");
+                $escapedSearch = $this->escapeLike($search);
+
+                $query->where(function ($query) use ($escapedSearch): void {
+                    $query->where('number', 'like', "%{$escapedSearch}%")
+                        ->orWhereHas('tenant', function ($query) use ($escapedSearch): void {
+                            $query->where('name', 'like', "%{$escapedSearch}%")
+                                ->orWhere('slug', 'like', "%{$escapedSearch}%");
                         });
                 });
             })
             ->when($filters['receivable_status'] ?? null, fn ($query, string $status) => $query->where('status', $status));
+    }
+
+    private function escapeLike(string $value): string
+    {
+        return addcslashes(trim($value), '%_\\');
     }
 
     private function rupiahAmount(int $cents): string

@@ -23,12 +23,18 @@ class NotificationController extends Controller
             'category' => ['nullable', 'string', 'max:50'],
             'date_from' => ['nullable', 'date'],
             'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
+            'per_page' => ['nullable', 'integer', 'in:20,50,100'],
         ]);
         $search = trim((string) ($filters['q'] ?? ''));
         $escapedSearch = addcslashes($search, '%_\\');
+        $perPage = (int) ($filters['per_page'] ?? 20);
 
         $notificationQuery = $this->filteredQuery($filters, $escapedSearch)
             ->with(['tenant', 'recipient']);
+        $oldestUnreadAt = CentralNotification::query()
+            ->where('status', 'unread')
+            ->oldest()
+            ->value('created_at');
 
         return view('central.notifications.index', [
             'filters' => [
@@ -38,14 +44,18 @@ class NotificationController extends Controller
                 'category' => $filters['category'] ?? '',
                 'date_from' => $filters['date_from'] ?? '',
                 'date_to' => $filters['date_to'] ?? '',
+                'per_page' => $filters['per_page'] ?? '',
             ],
             'unreadCount' => CentralNotification::query()->where('status', 'unread')->count(),
+            'readCount' => CentralNotification::query()->where('status', 'read')->count(),
             'criticalCount' => CentralNotification::query()->where('status', 'unread')->where('severity', 'critical')->count(),
             'warningCount' => CentralNotification::query()->where('status', 'unread')->where('severity', 'warning')->count(),
+            'oldestUnreadAt' => $oldestUnreadAt,
+            'filteredTotal' => (clone $notificationQuery)->count(),
             'categories' => CentralNotification::query()->select('category')->distinct()->orderBy('category')->pluck('category'),
             'notifications' => $notificationQuery
                 ->latest()
-                ->paginate(20)
+                ->paginate($perPage)
                 ->withQueryString(),
         ]);
     }

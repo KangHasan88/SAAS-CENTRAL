@@ -1,6 +1,6 @@
 # SaaS Project Status
 
-Last crosscheck: 2026-06-22
+Last crosscheck: 2026-06-26
 
 This document is the execution source of truth. Every completed change must update
 its item and tests. Work continues from the highest unfinished priority without
@@ -76,7 +76,9 @@ Status legend: `[DONE]`, `[PARTIAL]`, `[BLOCKED]`, `[TODO]`.
 - `[DONE]` Tenant login, logout audit, password change, active-user enforcement, and role middleware.
 - `[DONE]` Reusable `TenantModuleEntitlement` guard checks active tenant, available module,
   enabled assignment, disabled timestamp, expiry, provisioned DB, and ready storage.
-- `[DONE]` Tenant dashboard lists only granted and ready modules.
+- `[DONE]` Tenant dashboard lists only granted and ready modules, explains embedded
+  versus remote launch behavior, highlights expiring access, and shows entitlement
+  guard status in user-facing language.
 - `[DONE]` Embedded modules enter internal tenant pages; remote modules use short-lived signed launch URLs.
 - `[DONE]` Every remote launch records tenant, module, tenant user, time, IP, request ID,
   and user agent through Central audit.
@@ -131,11 +133,13 @@ Status legend: `[DONE]`, `[PARTIAL]`, `[BLOCKED]`, `[TODO]`.
 
 - `[PARTIAL]` Koperasi has a module definition and initial core schema installer. Full operational
   controllers, permissions, transactions, reports, and UI are not ported.
-- `[PARTIAL]` DMS has a definition and generic transaction areas. Existing standalone business
-  schema, models, permissions, and workflows are not ported.
+- `[PARTIAL]` DMS has a definition, generic transaction areas, module contract metadata
+  for permissions/numbering/reports, and tenant UI visibility. Existing standalone
+  business schema, models, and deep workflows are not ported.
 - `[PARTIAL]` HRIS has a definition and generic transaction areas. Employee, attendance,
   leave, payroll, and document workflows are not ported.
-- `[DONE]` Define a repeatable adapter/version contract for every future embedded or remote module.
+- `[DONE]` Define a repeatable adapter/version contract for every future embedded or remote module,
+  including navigation, transaction areas, permissions, workflow states, numbering, and reports.
 - `[TODO]` Inventory and integrate additional modules without hardcoding the platform to the
   three initial examples.
 
@@ -144,8 +148,9 @@ Status legend: `[DONE]`, `[PARTIAL]`, `[BLOCKED]`, `[TODO]`.
 - `[DONE]` Current Central and tenant shell use the agreed Inter font, navy palette, compact
   cards, tables, buttons, icons, badges, and responsive layout baseline.
 - `[DONE]` Tenant modules display as separate cards and Central module deployment fields are visible.
-- `[PARTIAL]` UI consistency is strong on implemented screens, but transaction filters/error
-  states and full responsive/browser regression coverage remain unfinished.
+- `[PARTIAL]` UI consistency is strong on implemented screens. Tenant transaction
+  filters, status summaries, empty states, pagination, and responsive controls are
+  implemented; full automated screenshot/browser regression coverage remains unfinished.
 - `[DONE]` Confidential product name is hidden from public UI copy while development continues.
 - `[TODO]` Automated screenshot/visual regression suite for critical Central and tenant journeys.
 

@@ -57,6 +57,43 @@ abstract class BaseModuleDefinition implements ModuleDefinition
         ];
     }
 
+    public function permissions(): array
+    {
+        return [
+            ['key' => 'view', 'label' => 'Lihat data', 'roles' => ['tenant_admin', 'member']],
+            ['key' => 'create', 'label' => 'Buat draft', 'roles' => ['tenant_admin', 'member']],
+            ['key' => 'submit', 'label' => 'Submit transaksi', 'roles' => ['tenant_admin', 'member']],
+            ['key' => 'approve', 'label' => 'Approve/reject', 'roles' => ['tenant_admin']],
+            ['key' => 'manage_settings', 'label' => 'Kelola settings modul', 'roles' => ['tenant_admin']],
+        ];
+    }
+
+    public function workflowStates(): array
+    {
+        return [
+            ['key' => 'draft', 'label' => 'Draft', 'description' => 'Transaksi masih bisa diedit oleh pembuat atau admin tenant.'],
+            ['key' => 'submitted', 'label' => 'Submitted', 'description' => 'Transaksi dikirim untuk ditinjau tenant admin.'],
+            ['key' => 'approved', 'label' => 'Approved', 'description' => 'Transaksi selesai dan terkunci.'],
+            ['key' => 'rejected', 'label' => 'Rejected', 'description' => 'Transaksi ditolak dan tercatat di audit trail.'],
+        ];
+    }
+
+    public function numbering(): array
+    {
+        return [
+            'pattern' => strtoupper($this->key()).'-YYYYMMDD-HHMMSS-XXXXXX',
+            'owner' => 'system',
+            'description' => 'Nomor referensi dibuat server-side agar unik per transaksi modul.',
+        ];
+    }
+
+    public function reports(): array
+    {
+        return [
+            ['key' => 'transaction-summary', 'label' => 'Ringkasan transaksi', 'description' => 'Rekap status dan volume transaksi per area modul.'],
+        ];
+    }
+
     public function install(TenantModule $assignment, string $connection): void
     {
         if (! Schema::connection($connection)->hasTable('module_installations')) {

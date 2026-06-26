@@ -15,9 +15,27 @@
                     <option value="unavailable" @selected($filters['availability'] === 'unavailable')>Nonaktif</option>
                 </select>
             </label>
+            <label class="field">
+                <span>Deployment</span>
+                <select name="deployment">
+                    <option value="">Semua mode</option>
+                    <option value="embedded" @selected($filters['deployment'] === 'embedded')>Embedded</option>
+                    <option value="remote" @selected($filters['deployment'] === 'remote')>Remote service</option>
+                </select>
+            </label>
+            <label class="field">
+                <span>Health remote</span>
+                <select name="health">
+                    <option value="">Semua health</option>
+                    <option value="healthy" @selected($filters['health'] === 'healthy')>Healthy</option>
+                    <option value="degraded" @selected($filters['health'] === 'degraded')>Degraded</option>
+                    <option value="down" @selected($filters['health'] === 'down')>Down</option>
+                    <option value="unknown" @selected($filters['health'] === 'unknown')>Unknown</option>
+                </select>
+            </label>
             <div class="actions">
                 <button class="btn" type="submit"><i class="bi bi-funnel"></i> Filter</button>
-                @if($filters['q'] !== '' || $filters['availability'] !== '')
+                @if($filters['q'] !== '' || $filters['availability'] !== '' || $filters['deployment'] !== '' || $filters['health'] !== '')
                     <a class="btn secondary" href="{{ route('central.modules.index') }}">Reset</a>
                 @endif
             </div>

@@ -47,9 +47,38 @@ class AuditLogViewerTest extends TestCase
                     && $logs->first()->tenant_id === $tenant->getKey()
                     && $logs->first()->event === 'central.tenant.created';
             })
+            ->assertViewHas('summary', fn (array $summary): bool => $summary['total'] === 2
+                && $summary['central'] === 2
+                && $summary['tenant'] === 0
+                && $summary['today'] === 2)
+            ->assertSee('Audit log tersimpan')
+            ->assertSee('Aktivitas platform')
+            ->assertSee('Aktivitas tenant/user')
+            ->assertSee('Event tercatat hari ini')
             ->assertSee('req-alpha-001')
             ->assertSee('central.tenant.created')
             ->assertSee('PT Alpha');
+    }
+
+    public function test_audit_log_per_page_filter_is_guarded(): void
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_central_admin' => true, 'status' => 'active'])->save();
+        AuditLog::query()->create([
+            'event' => 'central.test.pagination',
+            'auditable_type' => 'test',
+            'auditable_id' => 1,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('central.audit-logs.index', ['per_page' => 50]))
+            ->assertOk()
+            ->assertViewHas('logs', fn ($logs): bool => $logs->perPage() === 50)
+            ->assertSee('50 log');
+
+        $this->actingAs($admin)
+            ->get(route('central.audit-logs.index', ['per_page' => 500]))
+            ->assertSessionHasErrors('per_page');
     }
 
     public function test_audit_log_can_search_by_actor_email(): void

@@ -94,6 +94,16 @@
     .btn.danger { border-color: #fecaca; background: #fff1f2; color: #dc2626; }
     .btn[disabled] { opacity: .62; cursor: not-allowed; }
     .module-warning { display: flex; gap: .4rem; align-items: flex-start; color: #b91c1c; font-size: .78rem; font-weight: 700; line-height: 1.45; }
+    .remote-note {
+        display: flex;
+        gap: .4rem;
+        align-items: flex-start;
+        color: #274c7d;
+        font-size: .78rem;
+        font-weight: 700;
+        line-height: 1.45;
+        margin: .35rem 0 0;
+    }
     .module-access-error { min-height: calc(100vh - 72px); display: grid; place-items: center; padding: 1rem; }
     .module-access-panel { width: min(620px, 100%); text-align: center; }
     .module-access-icon { width: 58px; height: 58px; margin: 0 auto 1rem; border-radius: 12px; display: grid; place-items: center; background: #fff1f2; color: #dc2626; font-size: 1.5rem; }
@@ -114,6 +124,53 @@
     .metric-grid { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); margin: .85rem 0; }
     .metric-grid.full-row { grid-column: 1 / -1; }
     .readiness { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: .8rem 0; }
+    .portal-guide {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: .75rem;
+        max-width: 1080px;
+    }
+    .portal-guide.spaced { margin-bottom: 1rem; }
+    .portal-guide-item {
+        display: flex;
+        align-items: flex-start;
+        gap: .72rem;
+        border: 1px solid #cfe0f3;
+        border-radius: 8px;
+        background: #f8fbff;
+        padding: .85rem;
+    }
+    .portal-guide-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: #eef5ff;
+        color: var(--tenant-blue);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 34px;
+    }
+    .portal-guide-icon i,
+    .module-icon i,
+    .transaction-icon i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+    }
+    .portal-guide-item strong {
+        display: block;
+        color: var(--tenant-navy);
+        font-size: .86rem;
+        margin-bottom: .12rem;
+    }
+    .portal-guide-item p {
+        margin: 0;
+        color: var(--tenant-muted);
+        font-size: .78rem;
+        line-height: 1.45;
+    }
     .meta,
     .nav-item,
     .module-card,
@@ -158,6 +215,41 @@
     .module-icon,
     .transaction-icon,
     .hero-title i { color: var(--tenant-blue); }
+    .contract-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: .75rem;
+        margin-top: 1rem;
+    }
+    .contract-card {
+        border: 1px solid var(--tenant-soft-line);
+        border-radius: 8px;
+        background: #fff;
+        padding: .85rem;
+    }
+    .contract-card h3 {
+        margin: 0 0 .65rem;
+        color: var(--tenant-navy);
+        font-size: .92rem;
+    }
+    .contract-card p {
+        margin: 0;
+        padding: .55rem 0;
+        border-top: 1px solid var(--tenant-soft-line);
+    }
+    .contract-card p:first-of-type { border-top: 0; padding-top: 0; }
+    .contract-card strong {
+        display: block;
+        color: var(--tenant-navy);
+        font-size: .8rem;
+    }
+    .contract-card span {
+        display: block;
+        color: var(--tenant-muted);
+        font-size: .74rem;
+        line-height: 1.45;
+        margin-top: .15rem;
+    }
     .module-card-head,
     .transaction-card-head,
     .hero {
@@ -362,6 +454,33 @@
     .attachment-item strong { display: block; color: var(--tenant-navy); font-size: .86rem; }
     .attachment-item span { color: var(--tenant-muted); font-size: .72rem; font-weight: 700; }
     .table-wrap { overflow-x: auto; }
+    .transaction-status-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: .65rem;
+        margin-top: 1rem;
+    }
+    .transaction-status-card {
+        border: 1px solid var(--tenant-soft-line);
+        border-radius: 8px;
+        background: #fff;
+        padding: .68rem;
+    }
+    .transaction-status-card span {
+        display: flex;
+        align-items: center;
+        gap: .35rem;
+        color: var(--tenant-muted);
+        font-size: .7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+    .transaction-status-card strong {
+        display: block;
+        margin-top: .32rem;
+        color: var(--tenant-navy);
+        font-size: 1.08rem;
+    }
     .transaction-filter { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(170px, .45fr) auto; gap: .75rem; align-items: end; margin-top: 1rem; padding: .8rem; border: 1px solid var(--tenant-soft-line); border-radius: 8px; background: var(--tenant-soft-bg); }
     .transaction-filter label { display: grid; gap: .3rem; color: var(--tenant-navy); font-size: .75rem; font-weight: 800; }
     .transaction-filter input, .transaction-filter select { min-height: 38px; width: 100%; border: 1px solid var(--tenant-line); border-radius: 8px; background: #fff; color: var(--tenant-text); padding: .5rem .65rem; font: inherit; }

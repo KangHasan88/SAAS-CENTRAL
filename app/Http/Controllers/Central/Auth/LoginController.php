@@ -79,9 +79,11 @@ class LoginController extends Controller
 
     public function resetSession(Request $request): Response
     {
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        if ($request->hasSession()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
 
         $loginUrl = route('central.login');
         $cookieNames = array_values(array_unique(array_filter([
@@ -91,6 +93,7 @@ class LoginController extends Controller
             'kurmigo_usahaup_central_v3_session',
             'kurmigo_usahaup_central_v4_session',
             'kurmigo_usahaup_central_v5_session',
+            'kurmigo_usahaup_central_v6_session',
             'XSRF-TOKEN',
         ])));
         $cookieJson = json_encode($cookieNames, JSON_THROW_ON_ERROR);
@@ -137,6 +140,8 @@ HTML;
             ->withCookie(cookie()->forget('kurmigo_usahaup_central_v4_session', '/'))
             ->withCookie(cookie()->forget('kurmigo_usahaup_central_v5_session', '/central'))
             ->withCookie(cookie()->forget('kurmigo_usahaup_central_v5_session', '/'))
+            ->withCookie(cookie()->forget('kurmigo_usahaup_central_v6_session', '/central'))
+            ->withCookie(cookie()->forget('kurmigo_usahaup_central_v6_session', '/'))
             ->withCookie(cookie()->forget('XSRF-TOKEN', '/central'))
             ->withCookie(cookie()->forget('XSRF-TOKEN', '/'));
     }

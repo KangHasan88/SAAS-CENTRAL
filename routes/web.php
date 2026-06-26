@@ -13,6 +13,7 @@ use App\Http\Controllers\Central\NotificationController;
 use App\Http\Controllers\Central\RemoteModuleHealthCallbackController;
 use App\Http\Controllers\Central\RemoteModuleProvisioningCallbackController;
 use App\Http\Controllers\Central\ReportingController;
+use App\Http\Controllers\Central\SearchController;
 use App\Http\Controllers\Central\SettingController;
 use App\Http\Controllers\Central\TaxCenterController;
 use App\Http\Controllers\Central\TenantController;
@@ -27,11 +28,16 @@ use App\Http\Controllers\Tenant\ModuleController as TenantModuleController;
 use App\Http\Controllers\Tenant\PasswordController as TenantPasswordController;
 use App\Http\Controllers\Tenant\RemoteModuleLaunchVerificationController;
 use App\Http\Controllers\Tenant\TransactionController as TenantTransactionController;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 Route::redirect('/', '/central');
 
-Route::get('/central/reset-session', [LoginController::class, 'resetSession'])->name('central.session.reset');
+Route::get('/central/reset-session', [LoginController::class, 'resetSession'])
+    ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, ValidateCsrfToken::class])
+    ->name('central.session.reset');
 Route::get('/central/login', [LoginController::class, 'create'])->name('central.login');
 Route::redirect('/central', '/central/login');
 
@@ -114,6 +120,8 @@ Route::middleware('tenant')->name('tenant.')->group(function (): void {
 
 Route::prefix('central')->middleware(['auth', 'central.admin'])->name('central.')->group(function (): void {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('search', SearchController::class)
+        ->name('search.index');
     Route::get('billing', BillingController::class)
         ->middleware('central.permission:central.billing.view')
         ->name('billing.index');

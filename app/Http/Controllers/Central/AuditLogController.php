@@ -17,14 +17,21 @@ class AuditLogController extends Controller
         $validated = $this->filters($request);
         $search = trim((string) ($validated['q'] ?? ''));
         $validated['q'] = $search;
+        $perPage = (int) ($validated['per_page'] ?? 30);
 
         $logs = $auditQuery->build($validated)
             ->latest('created_at')
-            ->paginate(30)
+            ->paginate($perPage)
             ->withQueryString();
 
         return view('central.audit-logs.index', [
             'logs' => $logs,
+            'summary' => [
+                'total' => AuditLog::query()->count(),
+                'tenant' => AuditLog::query()->where('event', 'like', 'tenant.%')->count(),
+                'central' => AuditLog::query()->where('event', 'not like', 'tenant.%')->count(),
+                'today' => AuditLog::query()->whereDate('created_at', now()->toDateString())->count(),
+            ],
             'events' => AuditLog::query()->select('event')->distinct()->orderBy('event')->pluck('event'),
             'tenants' => Tenant::query()->orderBy('name')->get(['id', 'name', 'slug']),
             'filters' => [
@@ -72,6 +79,7 @@ class AuditLogController extends Controller
             'tenant_id' => ['nullable', 'uuid', 'exists:tenants,id'],
             'date_from' => ['nullable', 'date_format:Y-m-d'],
             'date_to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:date_from'],
+            'per_page' => ['nullable', 'integer', 'in:30,50,100'],
         ]);
     }
 

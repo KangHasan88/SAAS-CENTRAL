@@ -46,8 +46,28 @@ Remote module wajib:
 
 - validasi signature dan expiry
 - pastikan `module_key` sama dengan `MODULE_KEY`
+- panggil `POST {CENTRAL_BASE_URL}/module-launch/verify` dengan payload launch yang sama
 - buat session remote module dengan scope tenant-module
 - jangan menerima tenant id dari input lain setelah session terbentuk
+
+Verify ke Central penting karena Central akan mengecek ulang entitlement tenant, user tenant,
+status modul, DB/storage readiness, dan mencatat audit `tenant.remote_module.verified`.
+Dengan begitu audit SaaS punya dua titik: tenant user klik launch dan remote VPS benar-benar
+memverifikasi akses.
+
+Minimal response verify:
+
+```json
+{
+  "valid": true,
+  "tenant_id": "uuid",
+  "tenant_module_id": 123,
+  "module_key": "koperasi",
+  "tenant_user_id": "uuid",
+  "tenant_user_role": "member",
+  "expires": 1790000000
+}
+```
 
 ### Health
 

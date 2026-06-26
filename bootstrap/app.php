@@ -38,7 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 | Request::HEADER_X_FORWARDED_PROTO);
         }
 
-        $middleware->redirectGuestsTo(fn () => route('central.login'));
+        $middleware->redirectGuestsTo(fn (Request $request): string => route('central.login'));
         $middleware->append(FlushTenantResources::class);
         $middleware->append(ForgetLegacyCentralCookies::class);
         $middleware->validateCsrfTokens(except: [

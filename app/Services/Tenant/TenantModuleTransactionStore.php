@@ -48,6 +48,38 @@ class TenantModuleTransactionStore
         });
     }
 
+    public function statusSummary(TenantModule $assignment, string $sectionKey, array $filters = []): array
+    {
+        return $this->usingConnection($assignment, function (string $connection) use ($sectionKey, $filters): array {
+            $search = trim((string) ($filters['q'] ?? ''));
+            $query = $this->database->connection($connection)
+                ->table('module_transactions')
+                ->where('section_key', $sectionKey)
+                ->when($search !== '', function ($query) use ($search): void {
+                    $escaped = addcslashes($search, '%_\\');
+                    $query->where(function ($query) use ($escaped): void {
+                        $query->where('reference', 'like', "%{$escaped}%")
+                            ->orWhere('payload', 'like', "%{$escaped}%");
+                    });
+                });
+
+            $counts = $query
+                ->cloneWithout(['orders', 'limit', 'offset'])
+                ->selectRaw('status, count(*) as aggregate')
+                ->groupBy('status')
+                ->pluck('aggregate', 'status')
+                ->map(fn ($count): int => (int) $count);
+
+            return [
+                'total' => $counts->sum(),
+                'draft' => $counts->get('draft', 0),
+                'submitted' => $counts->get('submitted', 0),
+                'approved' => $counts->get('approved', 0),
+                'rejected' => $counts->get('rejected', 0),
+            ];
+        });
+    }
+
     public function create(
         TenantModule $assignment,
         TenantUser $tenantUser,

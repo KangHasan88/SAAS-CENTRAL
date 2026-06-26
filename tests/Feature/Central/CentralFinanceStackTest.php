@@ -706,6 +706,43 @@ class CentralFinanceStackTest extends TestCase
             ->assertDontSee('Other Finance');
     }
 
+    public function test_finance_search_treats_wildcards_as_literal_text(): void
+    {
+        $tenant = Tenant::query()->create(['name' => 'PT Literal Finance', 'slug' => 'pt-literal-finance', 'status' => 'active']);
+        $invoice = Invoice::query()->create([
+            'tenant_id' => $tenant->getKey(),
+            'number' => 'INV-LITERAL-001',
+            'status' => 'partial',
+            'issued_on' => now()->toDateString(),
+            'due_on' => now()->addDays(7)->toDateString(),
+            'subtotal_cents' => 100000000,
+            'total_cents' => 100000000,
+            'paid_cents' => 25000000,
+            'currency' => 'IDR',
+        ]);
+        Payment::query()->create([
+            'tenant_id' => $tenant->getKey(),
+            'invoice_id' => $invoice->getKey(),
+            'reference' => 'PAY-LITERAL-001',
+            'status' => 'confirmed',
+            'method' => 'bank_transfer',
+            'amount_cents' => 25000000,
+            'currency' => 'IDR',
+            'received_at' => now(),
+        ]);
+
+        $this->actingAs($this->centralAdmin())
+            ->get(route('central.finance.index', [
+                'payment_q' => '%',
+                'receivable_q' => '_',
+            ]))
+            ->assertOk()
+            ->assertSee('0 payment ditemukan')
+            ->assertSee('0 piutang ditemukan')
+            ->assertDontSee('PAY-LITERAL-001')
+            ->assertDontSee('INV-LITERAL-001');
+    }
+
     public function test_admin_can_export_filtered_finance_payment_and_receivable_csv(): void
     {
         $tenant = Tenant::query()->create(['name' => '=Finance Export', 'slug' => 'finance-export', 'status' => 'active']);
@@ -781,6 +818,10 @@ class CentralFinanceStackTest extends TestCase
             'source' => 'manual',
             'memo' => 'Manual journal',
             'status' => 'draft',
+        ])->lines()->create([
+            'chart_account_id' => ChartAccount::query()->firstOrFail()->getKey(),
+            'debit_cents' => 100000000,
+            'credit_cents' => 0,
         ]);
 
         $this->actingAs($this->centralAdmin())
@@ -797,11 +838,36 @@ class CentralFinanceStackTest extends TestCase
             ->assertSee('Cari akun')
             ->assertSee('1 akun ditemukan')
             ->assertSee('1 jurnal ditemukan')
+            ->assertSee('Journal tidak balance')
+            ->assertSee('Butuh cek')
             ->assertSee('25 data')
             ->assertSee('Cash in Bank')
             ->assertSee('JE-FILTER-001')
             ->assertDontSee('Platform Operating Expense')
             ->assertDontSee('JE-OTHER-001');
+    }
+
+    public function test_accounting_search_treats_wildcards_as_literal_text(): void
+    {
+        ChartAccount::query()->create(['code' => '1101', 'name' => 'Literal Cash', 'type' => 'asset']);
+        JournalEntry::query()->create([
+            'number' => 'JE-LITERAL-001',
+            'posted_on' => now()->toDateString(),
+            'source' => 'manual',
+            'memo' => 'Literal journal',
+            'status' => 'posted',
+        ]);
+
+        $this->actingAs($this->centralAdmin())
+            ->get(route('central.accounting.index', [
+                'account_q' => '%',
+                'journal_q' => '_',
+            ]))
+            ->assertOk()
+            ->assertSee('0 akun ditemukan')
+            ->assertSee('0 jurnal ditemukan')
+            ->assertDontSee('Literal Cash')
+            ->assertDontSee('JE-LITERAL-001');
     }
 
     public function test_admin_can_export_filtered_accounting_csv(): void
@@ -934,11 +1000,17 @@ class CentralFinanceStackTest extends TestCase
                 'tax' => ['label' => 'PPN', 'enabled' => true, 'rate' => 0.11],
             ],
         ]);
-        JournalEntry::query()->create([
+        $journal = JournalEntry::query()->create([
             'number' => 'JE-REPORT-001',
             'posted_on' => now()->toDateString(),
             'source' => 'payment',
             'status' => 'posted',
+        ]);
+        $account = ChartAccount::query()->create(['code' => '1199', 'name' => 'Suspense Account', 'type' => 'asset']);
+        $journal->lines()->create([
+            'chart_account_id' => $account->getKey(),
+            'debit_cents' => 100000000,
+            'credit_cents' => 0,
         ]);
 
         $this->actingAs($this->centralAdmin())
@@ -948,6 +1020,8 @@ class CentralFinanceStackTest extends TestCase
             ]))
             ->assertOk()
             ->assertSee('Rekap pajak invoice')
+            ->assertSee('Journal tidak balance')
+            ->assertSee('Butuh cek')
             ->assertSee('DPP kena pajak')
             ->assertSee('Customer non-PKP')
             ->assertSee('Tidak kena pajak');
@@ -956,8 +1030,8 @@ class CentralFinanceStackTest extends TestCase
             ->get(route('central.reporting.export', [
                 'date_from' => now()->startOfMonth()->toDateString(),
                 'date_to' => now()->endOfMonth()->toDateString(),
-                'payment_status' => 'confirmed',
-                'payment_method' => 'bank_transfer',
+                'payment_status' => ' confirmed ',
+                'payment_method' => ' bank_transfer ',
             ]));
 
         $response->assertOk()->assertDownload();
@@ -967,6 +1041,7 @@ class CentralFinanceStackTest extends TestCase
         $this->assertStringContainsString("'=DMS Report", $content);
         $this->assertStringContainsString('collection,bank_transfer,confirmed,1,250000', $content);
         $this->assertStringContainsString('tax_recap', $content);
+        $this->assertStringContainsString('unbalanced_journal_count,1', $content);
         $this->assertStringContainsString('standard,PPN', $content);
         $this->assertStringContainsString('non_pkp,PPN', $content);
         $this->assertStringContainsString('non_taxable,PPN', $content);

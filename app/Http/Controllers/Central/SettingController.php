@@ -35,7 +35,7 @@ class SettingController extends Controller
             'bank_account.account_number' => ['nullable', 'string', 'max:100'],
             'bank_account.account_name' => ['nullable', 'string', 'max:150'],
             'platform.base_domain' => ['required', 'string', 'max:120'],
-            'platform.tenant_domain_pattern' => ['required', 'string', 'max:160'],
+            'platform.tenant_domain_pattern' => ['required', 'string', 'max:160', 'regex:/\{tenant\}/'],
         ]);
 
         $oldValues = $settings->billing();

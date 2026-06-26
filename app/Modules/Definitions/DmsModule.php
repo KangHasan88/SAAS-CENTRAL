@@ -103,4 +103,34 @@ class DmsModule extends BaseModuleDefinition
             ],
         ];
     }
+
+    public function permissions(): array
+    {
+        return [
+            ['key' => 'catalog.view', 'label' => 'Lihat katalog produk', 'roles' => ['tenant_admin', 'member']],
+            ['key' => 'sales.create', 'label' => 'Buat sales order', 'roles' => ['tenant_admin', 'member']],
+            ['key' => 'sales.approve', 'label' => 'Approve sales order', 'roles' => ['tenant_admin']],
+            ['key' => 'stock.adjust', 'label' => 'Stock opname dan adjustment', 'roles' => ['tenant_admin']],
+            ['key' => 'delivery.manage', 'label' => 'Kelola delivery dan retur', 'roles' => ['tenant_admin', 'member']],
+            ['key' => 'reports.view', 'label' => 'Lihat laporan distribusi', 'roles' => ['tenant_admin']],
+        ];
+    }
+
+    public function numbering(): array
+    {
+        return [
+            'pattern' => 'DMS-{AREA}-YYYYMMDD-XXXX',
+            'owner' => 'system',
+            'description' => 'Nomor dokumen DMS disiapkan per area seperti sales order, procurement, delivery, dan retur.',
+        ];
+    }
+
+    public function reports(): array
+    {
+        return [
+            ['key' => 'sales-summary', 'label' => 'Ringkasan sales order', 'description' => 'Total order, status picking, delivery, dan invoice.'],
+            ['key' => 'stock-movement', 'label' => 'Mutasi stok', 'description' => 'Pergerakan stok masuk, keluar, opname, dan adjustment.'],
+            ['key' => 'delivery-performance', 'label' => 'Performa delivery', 'description' => 'Status pengiriman, retur, dan SLA kurir.'],
+        ];
+    }
 }

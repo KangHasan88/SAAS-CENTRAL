@@ -81,6 +81,11 @@
             <div class="stat-label">Journal posted ke Accounting</div>
         </div>
         <div class="card stat-card">
+            <div class="stat-header"><div class="stat-icon"><i class="bi bi-exclamation-diamond"></i></div><span class="badge {{ $unbalancedJournalCount > 0 ? 'missing' : 'ready' }}">{{ $unbalancedJournalCount > 0 ? 'Butuh cek' : 'Ready' }}</span></div>
+            <div class="stat-value">{{ $unbalancedJournalCount }}</div>
+            <div class="stat-label">Journal tidak balance</div>
+        </div>
+        <div class="card stat-card">
             <div class="stat-header"><div class="stat-icon"><i class="bi bi-receipt-cutoff"></i></div><span class="badge ready">Paid</span></div>
             <div class="stat-value">{{ $paidInvoiceCount }}</div>
             <div class="stat-label">Invoice lunas</div>

@@ -8,17 +8,17 @@
         <div class="card stat-card">
             <div class="stat-header"><div class="stat-icon"><i class="bi bi-exclamation-octagon"></i></div><span class="badge missing">Critical</span></div>
             <div class="stat-value">{{ $criticalCount }}</div>
-            <div class="stat-label">Butuh tindakan cepat</div>
+            <div class="stat-label">{{ $warningCount }} warning perlu dipantau</div>
         </div>
         <div class="card stat-card">
-            <div class="stat-header"><div class="stat-icon"><i class="bi bi-exclamation-triangle"></i></div><span class="badge pending">Warning</span></div>
-            <div class="stat-value">{{ $warningCount }}</div>
-            <div class="stat-label">Perlu dipantau admin</div>
+            <div class="stat-header"><div class="stat-icon"><i class="bi bi-funnel"></i></div><span class="badge">Filter</span></div>
+            <div class="stat-value">{{ $filteredTotal }}</div>
+            <div class="stat-label">{{ $readCount }} read, {{ $categories->count() }} kategori</div>
         </div>
         <div class="card stat-card">
-            <div class="stat-header"><div class="stat-icon"><i class="bi bi-tags"></i></div><span class="badge">Category</span></div>
-            <div class="stat-value">{{ $categories->count() }}</div>
-            <div class="stat-label">Kategori notification aktif</div>
+            <div class="stat-header"><div class="stat-icon"><i class="bi bi-clock-history"></i></div><span class="badge {{ $oldestUnreadAt ? 'pending' : 'ready' }}">SLA</span></div>
+            <div class="stat-value metric-value">{{ $oldestUnreadAt ? $oldestUnreadAt->diffForHumans(null, true) : 'Clear' }}</div>
+            <div class="stat-label">Umur unread tertua</div>
         </div>
     </div>
 
@@ -95,6 +95,14 @@
                 <span>Tanggal akhir</span>
                 <input type="date" name="date_to" value="{{ $filters['date_to'] }}">
             </label>
+            <label class="field">
+                <span>Tampil</span>
+                <select name="per_page">
+                    @foreach([20, 50, 100] as $size)
+                        <option value="{{ $size }}" @selected((int) ($filters['per_page'] ?: 20) === $size)>{{ $size }} notification</option>
+                    @endforeach
+                </select>
+            </label>
             <div class="actions">
                 <button class="btn" type="submit"><i class="bi bi-funnel"></i> Filter</button>
                 @if(array_filter($filters))
@@ -102,6 +110,10 @@
                 @endif
             </div>
         </form>
+        <div class="table-meta">
+            <span>{{ $notifications->total() }} notification ditemukan</span>
+            <span>Halaman {{ $notifications->currentPage() }} dari {{ $notifications->lastPage() }}</span>
+        </div>
         <div class="dms-table-wrap section-gap-sm">
             <table class="table">
                 <thead><tr><th>Notification</th><th>Tenant</th><th>Category</th><th>Status</th><th>Waktu</th><th class="action-col wide">Aksi</th></tr></thead>

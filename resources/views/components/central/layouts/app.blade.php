@@ -142,24 +142,85 @@
             background: rgba(255, 255, 255, .92);
             backdrop-filter: blur(16px);
             padding: .85rem 1.55rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+            display: grid;
+            grid-template-columns: minmax(300px, 1fr) auto;
+            align-items: start;
+            gap: 1rem;
             border-bottom: 1px solid var(--k-gray-200);
             position: sticky;
             top: 0;
             z-index: 100;
             box-shadow: 0 8px 22px rgba(15, 23, 42, .04);
         }
+        .topbar-title { min-width: 0; padding-top: .08rem; }
         .topbar h1 {
             font-size: var(--k-font-page-title);
             font-weight: 700;
             color: var(--k-blue-darker);
             margin: 0;
             line-height: 1.22;
+            max-width: 420px;
+            overflow-wrap: anywhere;
         }
         .breadcrumb { display: flex; gap: .4rem; color: #63758c; font-size: var(--k-font-xs); margin-top: .2rem; }
-        .topbar-right { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: .55rem;
+            flex-wrap: wrap;
+            min-width: 0;
+        }
+        .global-search {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: min(420px, 36vw);
+            min-width: 240px;
+        }
+        .global-search i {
+            position: absolute;
+            left: .7rem;
+            color: var(--k-gray-400);
+            font-size: .92rem;
+            pointer-events: none;
+        }
+        .global-search input {
+            width: 100%;
+            min-height: 34px;
+            padding: .42rem 2.4rem .42rem 2rem;
+            border-radius: 999px;
+            border: 1px solid var(--k-gray-200);
+            background: #fff;
+            color: var(--k-gray-800);
+            font-size: var(--k-font-xs);
+            font-weight: 650;
+            box-shadow: var(--k-shadow-sm);
+        }
+        .global-search input:focus {
+            outline: none;
+            border-color: var(--k-blue);
+            box-shadow: 0 0 0 3px rgba(18, 59, 122, .08);
+        }
+        .global-search button {
+            position: absolute;
+            right: .25rem;
+            width: 28px;
+            height: 28px;
+            border: 0;
+            border-radius: 999px;
+            background: var(--k-blue);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .global-search button i {
+            position: static;
+            color: #fff;
+            font-size: .78rem;
+        }
         .user-pill, .date-pill {
             display: inline-flex;
             align-items: center;
@@ -188,8 +249,88 @@
         .section-gap { margin-top: 1rem; }
         .section-gap-sm { margin-top: .75rem; }
         .pagination-row { margin-top: 1rem; }
+        .page-actions-bar {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: .55rem;
+            margin-bottom: 1rem;
+            padding: .78rem .9rem;
+            background: linear-gradient(180deg, #f8fbff 0%, #f3f8ff 100%);
+            border: 1px solid #d8e5f4;
+            border-radius: 10px;
+            box-shadow: var(--k-shadow-sm);
+        }
+        .page-actions-bar .actions {
+            justify-content: flex-end;
+            width: 100%;
+        }
+        .tenant-action-bar {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .85rem;
+        }
+        .tenant-action-context {
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: .65rem;
+        }
+        .tenant-action-icon {
+            flex: 0 0 34px;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--k-blue);
+            background: #edf5ff;
+            border: 1px solid #d9e8f8;
+        }
+        .tenant-action-icon i {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            line-height: 1;
+        }
+        .tenant-action-icon i::before {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            line-height: 1;
+        }
+        .tenant-action-context > div {
+            min-width: 0;
+        }
+        .tenant-action-context > div > strong {
+            display: block;
+            color: var(--k-blue-darker);
+            font-size: var(--k-font-sm);
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .tenant-action-context > div > span {
+            display: block;
+            color: var(--k-gray-500);
+            font-size: var(--k-font-xs);
+            font-weight: 650;
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
 
         .grid, .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .875rem; margin-bottom: 1.25rem; }
+        .tenant-summary-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
         .card {
             background: rgba(255, 255, 255, .98);
             border-radius: 8px;
@@ -295,6 +436,99 @@
         .table a { font-weight: 700; color: var(--k-blue); }
         .action-col { width: 120px; }
         .action-col.wide { width: 220px; }
+        .search-section { margin-top: 1rem; }
+        .search-section:first-of-type { margin-top: 0; }
+        .search-section h3 {
+            margin: 0 0 .55rem;
+            font-size: var(--k-font-md);
+            color: var(--k-blue-darker);
+        }
+        .tenant-timeline {
+            position: relative;
+            display: grid;
+            gap: .72rem;
+            margin-top: .9rem;
+        }
+        .tenant-timeline::before {
+            content: "";
+            position: absolute;
+            left: 15px;
+            top: .35rem;
+            bottom: .35rem;
+            width: 1px;
+            background: #dce7f3;
+        }
+        .tenant-timeline-item {
+            position: relative;
+            display: grid;
+            grid-template-columns: 32px minmax(0, 1fr) auto;
+            gap: .72rem;
+            align-items: start;
+            padding: .72rem .8rem;
+            border: 1px solid #e3ebf5;
+            border-radius: 8px;
+            background: #fff;
+        }
+        .tenant-timeline-icon {
+            position: relative;
+            z-index: 1;
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--k-blue-light);
+            color: var(--k-blue);
+            border: 1px solid #d8e5f4;
+        }
+        .tenant-timeline-title {
+            display: flex;
+            align-items: center;
+            gap: .45rem;
+            flex-wrap: wrap;
+            color: var(--k-blue-darker);
+            font-weight: 800;
+            line-height: 1.25;
+        }
+        .tenant-timeline-desc {
+            margin-top: .16rem;
+            color: var(--k-gray-500);
+            font-size: var(--k-font-xs);
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        .tenant-timeline-time {
+            color: var(--k-gray-500);
+            font-size: var(--k-font-xs);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .tenant-readiness-mini {
+            display: grid;
+            gap: .24rem;
+            color: var(--k-gray-600);
+            font-size: var(--k-font-xs);
+            font-weight: 700;
+        }
+        .tenant-readiness-mini span {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            white-space: nowrap;
+        }
+        .tenant-readiness-mini i { color: var(--k-blue); }
+        .central-search-page-form {
+            grid-template-columns: minmax(260px, 1.2fr) minmax(180px, .7fr) auto;
+        }
+        .search-summary-grid {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            margin-bottom: 1rem;
+        }
+        .search-summary-grid .stat-card {
+            margin-bottom: 0;
+            text-decoration: none;
+        }
         .empty-state { text-align: center; padding: 2.2rem 1rem; color: var(--k-gray-500); }
         .empty-state i { display: block; margin-bottom: .6rem; color: var(--k-gray-400); font-size: 1.6rem; }
         .empty-state strong { display: block; color: var(--k-gray-800); margin-bottom: .2rem; }
@@ -702,6 +936,8 @@
             .field, .field.span-8, .field.span-4 { grid-column: 1 / -1; }
             .embedded-mode-note, .pricing-mode-panel { grid-column: 1 / -1; }
             .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .tenant-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .search-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .filter-grid > .actions { grid-column: 1 / -1; justify-content: flex-end; }
             .billing-filter-subscription,
             .billing-filter-invoice,
@@ -755,7 +991,17 @@
             .module-readiness { grid-template-columns: 1fr; }
             .module-readiness-item { border-right: 0; border-bottom: 1px solid #edf2f7; }
             .module-readiness-item:last-child { border-bottom: 0; }
-            .topbar { align-items: flex-start; flex-direction: column; gap: .75rem; }
+            .tenant-timeline-item { grid-template-columns: 32px minmax(0, 1fr); }
+            .tenant-timeline-time { grid-column: 2; white-space: normal; }
+            .topbar { display: flex; align-items: flex-start; flex-direction: column; gap: .75rem; }
+            .topbar h1 { max-width: none; }
+            .topbar-right, .global-search { width: 100%; min-width: 0; justify-content: flex-start; }
+            .page-actions-bar { justify-content: flex-start; }
+            .page-actions-bar .actions { justify-content: flex-start; }
+            .tenant-action-bar { align-items: flex-start; flex-direction: column; }
+            .tenant-action-context { width: 100%; }
+            .tenant-action-context > div > strong,
+            .tenant-action-context > div > span { white-space: normal; }
             .content-area { padding: 1rem; }
         }
     </style>
@@ -808,14 +1054,18 @@
     </aside>
     <main class="content">
         <header class="topbar">
-            <div>
+            <div class="topbar-title">
                 <h1>{{ $heading ?? $title ?? 'Central' }}</h1>
                 <div class="breadcrumb">Central SaaS / {{ $heading ?? $title ?? 'Dashboard' }}</div>
             </div>
             <div class="topbar-right">
+                <form method="get" action="{{ route('central.search.index') }}" class="global-search" role="search">
+                    <i class="bi bi-search"></i>
+                    <input name="q" value="{{ request('q') }}" placeholder="Cari tenant, invoice, modul..." aria-label="Cari data Central" minlength="2">
+                    <button type="submit" aria-label="Cari"><i class="bi bi-arrow-right"></i></button>
+                </form>
                 <div class="date-pill"><i class="bi bi-calendar3"></i>{{ now('Asia/Jakarta')->format('d M Y') }}</div>
                 <div class="user-pill"><span class="avatar-small"><i class="bi bi-person"></i></span>{{ auth()->user()->name }}</div>
-                {{ $topAction ?? '' }}
                 <form method="post" action="{{ route('central.logout') }}" class="logout-form">
                     @csrf
                     <button class="logout" type="submit"><i class="bi bi-box-arrow-right"></i> Keluar</button>
@@ -823,6 +1073,9 @@
             </div>
         </header>
         <section class="content-area">
+            @if(isset($topAction))
+                <div class="page-actions-bar">{{ $topAction }}</div>
+            @endif
             @if(session('status') && ! session('status_module_id'))<div class="alert">{{ session('status') }}</div>@endif
             @if($errors->any() && old('_module_id') === null)
                 <div class="alert error"><strong>Permintaan belum dapat diproses.</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>

@@ -48,6 +48,36 @@
             </div>
         </section>
         <section class="card spaced">
+            <h2>Contract modul</h2>
+            <p class="muted">Metadata ini menjadi pegangan integrasi UI, permission, workflow, nomor dokumen, dan report saat modul bertambah.</p>
+            <div class="meta-grid">
+                <div class="meta"><span>Numbering</span><strong>{{ $definition->numbering()['pattern'] ?? '-' }}</strong></div>
+                <div class="meta"><span>Permission</span><strong>{{ count($definition->permissions()) }} rule</strong></div>
+                <div class="meta"><span>Workflow</span><strong>{{ count($definition->workflowStates()) }} status</strong></div>
+                <div class="meta"><span>Report</span><strong>{{ count($definition->reports()) }} item</strong></div>
+            </div>
+            <div class="contract-grid">
+                <div class="contract-card">
+                    <h3>Permission contract</h3>
+                    @foreach($definition->permissions() as $permission)
+                        <p><strong>{{ $permission['label'] }}</strong><span>{{ implode(', ', $permission['roles'] ?? []) }}</span></p>
+                    @endforeach
+                </div>
+                <div class="contract-card">
+                    <h3>Workflow status</h3>
+                    @foreach($definition->workflowStates() as $state)
+                        <p><strong>{{ $state['label'] }}</strong><span>{{ $state['description'] ?? $state['key'] }}</span></p>
+                    @endforeach
+                </div>
+                <div class="contract-card">
+                    <h3>Report contract</h3>
+                    @foreach($definition->reports() as $report)
+                        <p><strong>{{ $report['label'] }}</strong><span>{{ $report['description'] ?? $report['key'] }}</span></p>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+        <section class="card spaced">
             <h2>Transaksi modul</h2>
             <p class="muted">Setiap kotak adalah area transaksi terpisah, supaya flow modul tetap rapi saat fitur bertambah.</p>
             <div class="transaction-grid">

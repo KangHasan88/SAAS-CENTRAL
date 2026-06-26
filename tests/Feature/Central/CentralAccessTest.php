@@ -15,7 +15,7 @@ class CentralAccessTest extends TestCase
     public function test_guest_and_regular_user_cannot_access_central(): void
     {
         $this->get('/central')->assertRedirect('/central/login');
-        $this->get(route('central.dashboard'))->assertRedirect('/central/login');
+        $this->get(route('central.dashboard'))->assertRedirect(route('central.login'));
 
         $user = User::factory()->create();
         $this->actingAs($user)
@@ -61,14 +61,12 @@ class CentralAccessTest extends TestCase
 
     public function test_reset_session_clears_central_cookies_and_returns_to_login(): void
     {
-        $admin = User::factory()->create();
-        $admin->forceFill(['is_central_admin' => true, 'status' => 'active'])->save();
-
-        $response = $this->actingAs($admin)
-            ->get(route('central.session.reset'))
+        $response = $this->get(route('central.session.reset'))
             ->assertOk()
             ->assertSee('Membersihkan session Central')
-            ->assertSee('window.location.replace', false);
+            ->assertSee('window.location.replace', false)
+            ->assertSee('kurmigo_usahaup_central_v5_session')
+            ->assertSee('kurmigo_usahaup_central_v6_session');
 
         $response->assertHeader('Cache-Control');
         $this->assertGuest();

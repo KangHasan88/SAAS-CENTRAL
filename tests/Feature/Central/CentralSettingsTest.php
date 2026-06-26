@@ -104,6 +104,42 @@ class CentralSettingsTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_tenant_domain_pattern_must_include_tenant_placeholder(): void
+    {
+        $admin = $this->centralAdmin();
+
+        $this->actingAs($admin)
+            ->from(route('central.settings.index'))
+            ->put(route('central.settings.update'), [
+                'legal_entity' => [
+                    'name' => 'PT Legal SaaS',
+                    'tax_id' => '12.345.678.9-000.000',
+                    'address' => 'Jl. Digital No. 1',
+                ],
+                'tax' => [
+                    'enabled' => '1',
+                    'label' => 'PPN',
+                    'rate_percent' => '11',
+                ],
+                'invoice' => [
+                    'prefix' => 'INV',
+                    'due_days' => '14',
+                    'notes' => null,
+                ],
+                'bank_account' => [
+                    'bank_name' => 'BCA',
+                    'account_number' => '1234567890',
+                    'account_name' => 'PT Legal SaaS',
+                ],
+                'platform' => [
+                    'base_domain' => 'saas.kurmigo.id',
+                    'tenant_domain_pattern' => 'saas.kurmigo.id',
+                ],
+            ])
+            ->assertRedirect(route('central.settings.index'))
+            ->assertSessionHasErrors('platform.tenant_domain_pattern');
+    }
+
     private function centralAdmin(): User
     {
         $user = User::factory()->create();

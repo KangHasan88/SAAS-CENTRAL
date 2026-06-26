@@ -15,8 +15,26 @@
     @php($baseDomain = config('tenancy.base_domain'))
     @php($usesDefaultBaseDomain = $baseDomain && $primaryDomain && str_ends_with($primaryDomain->host, '.'.trim($baseDomain, '.')))
     @php($taxTreatmentLabels = ['standard' => 'Kena pajak standar', 'non_pkp' => 'Customer non-PKP', 'non_taxable' => 'Tidak kena pajak', 'exempt' => 'Dibebaskan pajak'])
-    <x-slot:topAction><div class="actions"><a class="btn secondary" href="{{ route('central.tenants.index') }}"><i class="bi bi-arrow-left"></i> Kembali</a><a class="btn secondary" href="{{ route('central.tenants.users.index', $tenant) }}"><i class="bi bi-people"></i> User tenant</a>@if($tenantPortalReady && $tenantPortalUrl)<a class="btn secondary" href="{{ $tenantPortalUrl }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Buka portal tenant</a>@endif<a class="btn" href="{{ route('central.tenants.edit', $tenant) }}"><i class="bi bi-pencil-square"></i> Edit tenant</a></div></x-slot:topAction>
-    <div class="grid">
+    <x-slot:topAction>
+        <div class="tenant-action-bar">
+            <div class="tenant-action-context">
+                <span class="tenant-action-icon"><i class="bi bi-building"></i></span>
+                <div>
+                    <strong>{{ $tenant->name }}</strong>
+                    <span>{{ $primaryDomain?->host ?? $tenant->slug }} · {{ $tenant->status }}</span>
+                </div>
+            </div>
+            <div class="actions">
+                <a class="btn secondary" href="{{ route('central.tenants.index') }}"><i class="bi bi-arrow-left"></i> Kembali</a>
+                <a class="btn secondary" href="{{ route('central.tenants.users.index', $tenant) }}"><i class="bi bi-people"></i> User tenant</a>
+                @if($tenantPortalReady && $tenantPortalUrl)
+                    <a class="btn secondary" href="{{ $tenantPortalUrl }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Buka portal tenant</a>
+                @endif
+                <a class="btn" href="{{ route('central.tenants.edit', $tenant) }}"><i class="bi bi-pencil-square"></i> Edit tenant</a>
+            </div>
+        </div>
+    </x-slot:topAction>
+    <div class="grid tenant-summary-grid">
         <div class="card metric"><span class="muted">Status</span><strong class="metric-value"><span class="badge {{ $tenant->status }}">{{ $tenant->status }}</span></strong></div>
         <div class="card metric"><span class="muted">Slug</span><strong class="metric-value">{{ $tenant->slug }}</strong></div>
         <div class="card metric"><span class="muted">Billing</span><strong class="metric-value">{{ strtoupper($tenant->segment ?? 'enterprise') }}</strong><span class="muted">{{ str_replace('_', ' ', $tenant->billing_profile ?? 'enterprise_standard') }}</span></div>
@@ -341,5 +359,41 @@
             <div class="empty-state module-empty"><i class="bi bi-grid"></i><strong>Belum ada modul tersedia</strong><span>Tambahkan modul melalui registry Central.</span></div>
         @endif
         </div>
+    </div>
+
+    <div class="card section-gap">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Activity timeline</h2>
+                <p class="section-subtitle">Jejak terbaru tenant dari audit log, provisioning, invoice, dan payment.</p>
+            </div>
+            <span class="badge pending">{{ $tenantTimeline->count() }} event</span>
+        </div>
+        @if($tenantTimeline->isNotEmpty())
+            <div class="tenant-timeline">
+                @foreach($tenantTimeline as $item)
+                    <div class="tenant-timeline-item">
+                        <span class="tenant-timeline-icon">
+                            <i class="bi {{ match($item['source']) {
+                                'Invoice' => 'bi-receipt',
+                                'Payment' => 'bi-cash-stack',
+                                'Provisioning' => 'bi-database-gear',
+                                default => 'bi-shield-check',
+                            } }}"></i>
+                        </span>
+                        <div>
+                            <div class="tenant-timeline-title">
+                                <span class="badge {{ $item['badge'] }}">{{ $item['source'] }}</span>
+                                <a href="{{ $item['url'] }}">{{ $item['title'] }}</a>
+                            </div>
+                            <div class="tenant-timeline-desc">{{ $item['description'] }}</div>
+                        </div>
+                        <div class="tenant-timeline-time">{{ $item['occurred_at']->timezone($tenant->timezone)->format('d M Y H:i') }}</div>
+                    </div>
+                @endforeach
+            </div>
+        @else
+            <div class="empty-state"><i class="bi bi-clock-history"></i><strong>Belum ada aktivitas</strong><span>Event tenant, billing, payment, dan provisioning akan muncul di sini.</span></div>
+        @endif
     </div>
 </x-central.layouts.app>

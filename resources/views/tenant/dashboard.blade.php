@@ -43,6 +43,30 @@
                 <div class="metric"><span>Modul siap</span><strong>{{ $modules->count() }}</strong></div>
                 <div class="metric"><span>Embedded</span><strong>{{ $embeddedModuleCount }}</strong></div>
                 <div class="metric"><span>Remote</span><strong>{{ $remoteModuleCount }}</strong></div>
+                <div class="metric"><span>Segera expired</span><strong>{{ $expiringSoonCount }}</strong></div>
+            </div>
+        </section>
+        <section class="portal-guide spaced">
+            <div class="portal-guide-item">
+                <span class="portal-guide-icon"><i class="bi bi-window-sidebar"></i></span>
+                <div>
+                    <strong>Embedded tetap di portal</strong>
+                    <p>Modul embedded dibuka langsung dari portal tenant ini dengan session tenant yang sama.</p>
+                </div>
+            </div>
+            <div class="portal-guide-item">
+                <span class="portal-guide-icon"><i class="bi bi-hdd-network"></i></span>
+                <div>
+                    <strong>Remote memakai signed launch</strong>
+                    <p>Modul remote dibuka ke service/VPS modul dengan URL bertanda tangan, tanpa menampilkan secret di browser.</p>
+                </div>
+            </div>
+            <div class="portal-guide-item">
+                <span class="portal-guide-icon"><i class="bi bi-shield-check"></i></span>
+                <div>
+                    <strong>Akses dicek otomatis</strong>
+                    <p>Tombol modul hanya aktif jika tenant aktif, modul enabled, database/storage siap, dan belum expired.</p>
+                </div>
             </div>
         </section>
         <section class="card spaced">
@@ -68,6 +92,9 @@
                                 <div class="readiness-item"><span>Storage</span><strong>{{ $assignment->storage?->isReady() ? 'Siap' : 'Belum siap' }}</strong></div>
                             </div>
                             <p class="muted">{{ $assignment->expires_at ? 'Akses berlaku sampai '.$assignment->expires_at->timezone($tenant->timezone)->format('d M Y H:i') : 'Akses tanpa batas waktu.' }}</p>
+                            @if($assignment->module->isRemote() && $access->allowed)
+                                <p class="remote-note"><i class="bi bi-lock"></i> Akses remote memakai signed launch URL dan dicatat di audit log.</p>
+                            @endif
                             @if(! $access->allowed)<p class="module-warning"><i class="bi {{ $access->icon }}"></i> {{ $access->message }}</p>@endif
                         </div>
                         <a class="btn {{ ! $access->allowed ? 'danger' : '' }}" href="{{ $launchResolver->url($assignment, $tenantUser) }}" @if($assignment->module->isRemote() && $access->allowed) target="_blank" rel="noopener" @endif><i class="bi {{ $access->allowed ? 'bi-box-arrow-up-right' : 'bi-exclamation-circle' }}"></i> {{ $access->allowed ? $launchResolver->label($assignment) : 'Lihat status modul' }}</a>

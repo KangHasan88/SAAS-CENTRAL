@@ -3,11 +3,18 @@
 require_once __DIR__.'/RemoteModuleSignature.php';
 require_once __DIR__.'/RemoteModuleClient.php';
 
-function handleLaunch(array $query, string $moduleKey, string $launchSecret): array
+function handleLaunch(array $query, string $moduleKey, string $launchSecret, ?RemoteModuleClient $central = null): array
 {
     $signature = new RemoteModuleSignature($launchSecret);
     if (! $signature->verifyLaunch($query) || ($query['module_key'] ?? '') !== $moduleKey) {
         throw new RuntimeException('Invalid or expired launch context.');
+    }
+
+    if ($central !== null) {
+        $verification = $central->verifyLaunch($query);
+        if (($verification['valid'] ?? false) !== true) {
+            throw new RuntimeException('Central rejected launch context.');
+        }
     }
 
     session_start();

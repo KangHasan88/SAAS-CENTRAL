@@ -18,6 +18,13 @@ class DashboardController extends Controller
 {
     public function __invoke(): View
     {
+        $resourceIssueQuery = TenantModule::query()
+            ->whereHas('module', fn ($query) => $query->where('is_available', true))
+            ->where(function ($query): void {
+                $query->whereDoesntHave('databaseConnection', fn ($query) => $query->whereNotNull('provisioned_at'))
+                    ->orWhereDoesntHave('storage', fn ($query) => $query->where('status', 'ready')->whereNotNull('provisioned_at'));
+            });
+
         $actionRequiredQuery = TenantModule::query()
             ->whereHas('module', fn ($query) => $query->where('is_available', true))
             ->where(function ($query): void {
@@ -31,10 +38,16 @@ class DashboardController extends Controller
             'tenantCount' => Tenant::query()->count(),
             'activeTenantCount' => Tenant::query()->where('status', 'active')->count(),
             'pendingTenantCount' => Tenant::query()->where('status', 'pending')->count(),
+            'tenantNeedsActivationCount' => Tenant::query()->where('status', '!=', 'active')->count(),
             'remoteModuleCount' => Module::query()->where('deployment_mode', 'remote')->count(),
             'remoteModuleIssueCount' => Module::query()
                 ->where('deployment_mode', 'remote')
                 ->whereIn('remote_health_status', ['degraded', 'down'])
+                ->count(),
+            'moduleResourceIssueCount' => (clone $resourceIssueQuery)->count(),
+            'expiredModuleCount' => TenantModule::query()
+                ->where('is_enabled', true)
+                ->where('expires_at', '<=', now())
                 ->count(),
             'remotePendingProvisionCount' => TenantModuleProvisioningOperation::query()
                 ->where('status', 'pending_remote')

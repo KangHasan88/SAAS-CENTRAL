@@ -48,6 +48,7 @@ class TransactionController extends Controller
         $tenantUser = $request->attributes->get('tenant_user');
         $formFields = $this->formFields($transactionSection);
         $records = $transactions->list($assignment, $section, $filters);
+        $statusSummary = $transactions->statusSummary($assignment, $section, ['q' => $filters['q']]);
 
         $audit->record(
             'tenant.module.transaction.viewed',
@@ -70,6 +71,7 @@ class TransactionController extends Controller
             'formFields' => $formFields,
             'records' => $records,
             'filters' => $filters,
+            'statusSummary' => $statusSummary,
         ]);
     }
 

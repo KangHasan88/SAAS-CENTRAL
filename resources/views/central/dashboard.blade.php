@@ -52,6 +52,55 @@
         </div>
     </div>
     <div class="card section-gap">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Operational command center</h2>
+                <p class="section-subtitle">Prioritas harian Central sebelum operator masuk ke detail tenant, modul, billing, atau notification.</p>
+            </div>
+            <span class="badge {{ ($tenantNeedsActivationCount + $moduleResourceIssueCount + $failedProvisionCount + $remoteModuleIssueCount + $overdueInvoiceCount) > 0 ? 'pending' : 'ready' }}">
+                {{ ($tenantNeedsActivationCount + $moduleResourceIssueCount + $failedProvisionCount + $remoteModuleIssueCount + $overdueInvoiceCount) > 0 ? 'Perlu review' : 'Stabil' }}
+            </span>
+        </div>
+        <div class="stats-grid">
+            <a class="card stat-card" href="{{ route('central.tenants.index') }}">
+                <div class="stat-header"><div class="stat-icon"><i class="bi bi-building-exclamation"></i></div><span class="badge {{ $tenantNeedsActivationCount > 0 ? 'pending' : 'ready' }}">Tenant</span></div>
+                <div class="stat-value">{{ $tenantNeedsActivationCount }}</div>
+                <div class="stat-label">Tenant belum aktif atau suspended</div>
+            </a>
+            <a class="card stat-card" href="{{ route('central.tenants.index') }}">
+                <div class="stat-header"><div class="stat-icon"><i class="bi bi-database-exclamation"></i></div><span class="badge {{ $moduleResourceIssueCount > 0 ? 'missing' : 'ready' }}">Resource</span></div>
+                <div class="stat-value">{{ $moduleResourceIssueCount }}</div>
+                <div class="stat-label">Modul tanpa DB/storage siap</div>
+            </a>
+            <a class="card stat-card" href="{{ route('central.modules.index') }}">
+                <div class="stat-header"><div class="stat-icon"><i class="bi bi-cloud-arrow-up"></i></div><span class="badge {{ $remotePendingProvisionCount > 0 ? 'pending' : 'ready' }}">Callback</span></div>
+                <div class="stat-value">{{ $remotePendingProvisionCount }}</div>
+                <div class="stat-label">Remote provisioning pending</div>
+            </a>
+            <a class="card stat-card" href="{{ route('central.tenants.index') }}">
+                <div class="stat-header"><div class="stat-icon"><i class="bi bi-x-octagon"></i></div><span class="badge {{ $failedProvisionCount > 0 ? 'missing' : 'ready' }}">Failed</span></div>
+                <div class="stat-value">{{ $failedProvisionCount }}</div>
+                <div class="stat-label">Provisioning gagal perlu retry</div>
+            </a>
+            <a class="card stat-card" href="{{ route('central.modules.index') }}">
+                <div class="stat-header"><div class="stat-icon"><i class="bi bi-heart-pulse"></i></div><span class="badge {{ $remoteModuleIssueCount > 0 ? 'missing' : 'ready' }}">Health</span></div>
+                <div class="stat-value">{{ $remoteModuleIssueCount }}</div>
+                <div class="stat-label">Remote module degraded/down</div>
+            </a>
+            <a class="card stat-card" href="{{ route('central.billing.index', ['invoice_status' => 'overdue']) }}">
+                <div class="stat-header"><div class="stat-icon"><i class="bi bi-receipt-cutoff"></i></div><span class="badge {{ $overdueInvoiceCount > 0 ? 'missing' : 'ready' }}">AR</span></div>
+                <div class="stat-value">{{ $overdueInvoiceCount }}</div>
+                <div class="stat-label">Invoice overdue perlu follow-up</div>
+            </a>
+        </div>
+        @if($expiredModuleCount > 0)
+            <div class="form-note spaced">
+                <i class="bi bi-info-circle"></i>
+                Ada {{ $expiredModuleCount }} modul aktif yang sudah melewati expiry. Review entitlement tenant sebelum invoice/akses berikutnya.
+            </div>
+        @endif
+    </div>
+    <div class="card section-gap">
         <div class="stat-header">
             <div>
                 <h2>Notification Center</h2>

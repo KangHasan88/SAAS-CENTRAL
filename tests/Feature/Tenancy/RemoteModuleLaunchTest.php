@@ -22,7 +22,8 @@ class RemoteModuleLaunchTest extends TestCase
         $query = app(RemoteModuleLaunchSigner::class)->signedQuery($assignment, $tenantUser);
         parse_str($query, $payload);
 
-        $this->postJson(route('module-launch.verify'), $payload)
+        $this->withHeader('X-Request-Id', 'req-remote-verify-001')
+            ->postJson(route('module-launch.verify'), $payload)
             ->assertOk()
             ->assertJson([
                 'valid' => true,
@@ -32,6 +33,13 @@ class RemoteModuleLaunchTest extends TestCase
                 'tenant_user_id' => $tenantUser->getKey(),
                 'tenant_user_role' => 'member',
             ]);
+
+        $this->assertDatabaseHas('audit_logs', [
+            'tenant_id' => $tenant->getKey(),
+            'event' => 'tenant.remote_module.verified',
+            'auditable_id' => $assignment->getKey(),
+            'request_id' => 'req-remote-verify-001',
+        ]);
     }
 
     public function test_remote_module_launch_signature_rejects_tampering(): void

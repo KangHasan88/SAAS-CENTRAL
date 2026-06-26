@@ -11,6 +11,7 @@ use App\Models\Central\Tenant;
 use App\Models\Central\TenantModule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -48,6 +49,7 @@ class ReportingController extends Controller
                 'withholding_tax_amount' => $this->rupiahAmount($data['withholdingTaxAmount']),
                 'non_taxable_base' => $this->rupiahAmount($data['nonTaxableBase']),
                 'posted_journal_count' => $data['postedJournalCount'],
+                'unbalanced_journal_count' => $data['unbalancedJournalCount'],
                 'paid_invoice_count' => $data['paidInvoiceCount'],
                 'partial_invoice_count' => $data['partialInvoiceCount'],
             ] as $metric => $value) {
@@ -117,12 +119,24 @@ class ReportingController extends Controller
 
     private function filters(Request $request): array
     {
-        return $request->validate([
+        $request->merge(collect($request->only(['payment_status', 'payment_method']))
+            ->map(fn ($value) => is_string($value) ? trim($value) : $value)
+            ->all());
+
+        $validated = $request->validate([
             'date_from' => ['nullable', 'date'],
             'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
             'payment_status' => ['nullable', 'in:pending,confirmed,failed'],
             'payment_method' => ['nullable', 'string', 'max:50'],
         ]);
+
+        foreach (['payment_status', 'payment_method'] as $field) {
+            if (($validated[$field] ?? '') === '') {
+                unset($validated[$field]);
+            }
+        }
+
+        return $validated;
     }
 
     private function reportData(array $filters): array
@@ -161,6 +175,7 @@ class ReportingController extends Controller
                 ->selectRaw('coalesce(sum(total_cents - paid_cents), 0) as balance')
                 ->value('balance'),
             'postedJournalCount' => JournalEntry::query()->where('status', 'posted')->count(),
+            'unbalancedJournalCount' => $this->unbalancedJournalCount(),
             'paidInvoiceCount' => Invoice::query()->where('status', 'paid')->count(),
             'partialInvoiceCount' => Invoice::query()->where('status', 'partial')->count(),
             'taxInvoiceCount' => $taxRows->sum('invoice_count'),
@@ -273,6 +288,17 @@ class ReportingController extends Controller
         }
 
         return $buckets;
+    }
+
+    private function unbalancedJournalCount(): int
+    {
+        return (int) DB::table('central_journal_entries')
+            ->leftJoin('central_journal_lines', 'central_journal_entries.id', '=', 'central_journal_lines.journal_entry_id')
+            ->select('central_journal_entries.id')
+            ->groupBy('central_journal_entries.id')
+            ->havingRaw('coalesce(sum(central_journal_lines.debit_cents), 0) <> coalesce(sum(central_journal_lines.credit_cents), 0)')
+            ->get()
+            ->count();
     }
 
     private function rupiahAmount(int $cents): string

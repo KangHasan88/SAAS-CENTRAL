@@ -62,6 +62,20 @@
                 <div><h2>Daftar transaksi</h2><p class="muted">Data dibaca langsung dari database tenant-module yang terisolasi.</p></div>
                 <span class="badge">{{ $records->total() }} transaksi</span>
             </div>
+            <div class="transaction-status-strip" aria-label="Ringkasan status transaksi">
+                @foreach([
+                    'total' => ['label' => 'Total', 'icon' => 'bi-collection'],
+                    'draft' => ['label' => 'Draft', 'icon' => 'bi-pencil-square'],
+                    'submitted' => ['label' => 'Submitted', 'icon' => 'bi-send'],
+                    'approved' => ['label' => 'Approved', 'icon' => 'bi-check-circle'],
+                    'rejected' => ['label' => 'Rejected', 'icon' => 'bi-x-circle'],
+                ] as $key => $item)
+                    <div class="transaction-status-card">
+                        <span><i class="bi {{ $item['icon'] }}"></i> {{ $item['label'] }}</span>
+                        <strong>{{ $statusSummary[$key] ?? 0 }}</strong>
+                    </div>
+                @endforeach
+            </div>
             <form method="get" class="transaction-filter">
                 <label><span>Pencarian</span><input name="q" value="{{ $filters['q'] }}" placeholder="Referensi atau isi transaksi"></label>
                 <label><span>Status</span><select name="status">

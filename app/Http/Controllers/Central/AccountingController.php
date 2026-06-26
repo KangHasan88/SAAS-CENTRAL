@@ -7,6 +7,7 @@ use App\Models\Central\ChartAccount;
 use App\Models\Central\JournalEntry;
 use App\Models\Central\JournalLine;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -37,6 +38,7 @@ class AccountingController extends Controller
             'accountCount' => ChartAccount::query()->count(),
             'journalCount' => JournalEntry::query()->count(),
             'postedJournalCount' => JournalEntry::query()->where('status', 'posted')->count(),
+            'unbalancedJournalCount' => $this->unbalancedJournalCount(),
             'debitTotal' => JournalLine::query()->sum('debit_cents'),
             'creditTotal' => JournalLine::query()->sum('credit_cents'),
             'accountTypes' => ChartAccount::query()
@@ -127,9 +129,11 @@ class AccountingController extends Controller
     {
         return ChartAccount::query()
             ->when($filters['account_q'] ?? null, function ($query, string $search): void {
-                $query->where(function ($query) use ($search): void {
-                    $query->where('code', 'like', "%{$search}%")
-                        ->orWhere('name', 'like', "%{$search}%");
+                $escapedSearch = $this->escapeLike($search);
+
+                $query->where(function ($query) use ($escapedSearch): void {
+                    $query->where('code', 'like', "%{$escapedSearch}%")
+                        ->orWhere('name', 'like', "%{$escapedSearch}%");
                 });
             })
             ->when($filters['account_type'] ?? null, fn ($query, string $type) => $query->where('type', $type));
@@ -139,13 +143,31 @@ class AccountingController extends Controller
     {
         return JournalEntry::query()
             ->when($filters['journal_q'] ?? null, function ($query, string $search): void {
-                $query->where(function ($query) use ($search): void {
-                    $query->where('number', 'like', "%{$search}%")
-                        ->orWhere('memo', 'like', "%{$search}%");
+                $escapedSearch = $this->escapeLike($search);
+
+                $query->where(function ($query) use ($escapedSearch): void {
+                    $query->where('number', 'like', "%{$escapedSearch}%")
+                        ->orWhere('memo', 'like', "%{$escapedSearch}%");
                 });
             })
             ->when($filters['journal_status'] ?? null, fn ($query, string $status) => $query->where('status', $status))
             ->when($filters['journal_source'] ?? null, fn ($query, string $source) => $query->where('source', $source));
+    }
+
+    private function unbalancedJournalCount(): int
+    {
+        return (int) DB::table('central_journal_entries')
+            ->leftJoin('central_journal_lines', 'central_journal_entries.id', '=', 'central_journal_lines.journal_entry_id')
+            ->select('central_journal_entries.id')
+            ->groupBy('central_journal_entries.id')
+            ->havingRaw('coalesce(sum(central_journal_lines.debit_cents), 0) <> coalesce(sum(central_journal_lines.credit_cents), 0)')
+            ->get()
+            ->count();
+    }
+
+    private function escapeLike(string $value): string
+    {
+        return addcslashes(trim($value), '%_\\');
     }
 
     private function rupiahAmount(int $cents): string

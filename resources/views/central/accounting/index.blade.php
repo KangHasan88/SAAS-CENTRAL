@@ -16,6 +16,11 @@
             <div class="stat-label">Journal entry posted</div>
         </div>
         <div class="card stat-card">
+            <div class="stat-header"><div class="stat-icon"><i class="bi bi-exclamation-diamond"></i></div><span class="badge {{ $unbalancedJournalCount > 0 ? 'missing' : 'ready' }}">{{ $unbalancedJournalCount > 0 ? 'Butuh cek' : 'Ready' }}</span></div>
+            <div class="stat-value">{{ $unbalancedJournalCount }}</div>
+            <div class="stat-label">Journal tidak balance</div>
+        </div>
+        <div class="card stat-card">
             <div class="stat-header"><div class="stat-icon"><i class="bi bi-scale"></i></div><span class="badge {{ $debitTotal === $creditTotal ? 'ready' : 'missing' }}">Balance</span></div>
             <div class="stat-value metric-value">{{ money_idr(abs($debitTotal - $creditTotal)) }}</div>
             <div class="stat-label">Selisih debit dan kredit</div>

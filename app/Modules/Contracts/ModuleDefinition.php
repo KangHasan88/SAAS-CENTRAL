@@ -20,5 +20,13 @@ interface ModuleDefinition
 
     public function transactionSections(): array;
 
+    public function permissions(): array;
+
+    public function workflowStates(): array;
+
+    public function numbering(): array;
+
+    public function reports(): array;
+
     public function install(TenantModule $assignment, string $connection): void;
 }

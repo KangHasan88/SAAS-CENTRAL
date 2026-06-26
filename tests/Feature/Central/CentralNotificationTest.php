@@ -52,6 +52,8 @@ class CentralNotificationTest extends TestCase
             ->assertSee('PT Notify')
             ->assertSee('Buka billing')
             ->assertSee('Tanggal mulai')
+            ->assertSee('Umur unread tertua')
+            ->assertSee('1 warning perlu dipantau')
             ->assertDontSee('Remote module degraded');
 
         $this->actingAs($this->centralAdmin())
@@ -88,6 +90,27 @@ class CentralNotificationTest extends TestCase
         $this->actingAs($operator)
             ->get(route('central.notifications.index'))
             ->assertOk();
+    }
+
+    public function test_notification_per_page_filter_is_guarded(): void
+    {
+        CentralNotification::query()->create([
+            'category' => 'billing',
+            'severity' => 'info',
+            'status' => 'unread',
+            'title' => 'Invoice ready',
+            'message' => 'Invoice siap dicek.',
+        ]);
+
+        $this->actingAs($this->centralAdmin())
+            ->get(route('central.notifications.index', ['per_page' => 50]))
+            ->assertOk()
+            ->assertViewHas('notifications', fn ($notifications): bool => $notifications->perPage() === 50)
+            ->assertSee('50 notification');
+
+        $this->actingAs($this->centralAdmin())
+            ->get(route('central.notifications.index', ['per_page' => 500]))
+            ->assertSessionHasErrors('per_page');
     }
 
     public function test_dashboard_surfaces_unread_notifications(): void

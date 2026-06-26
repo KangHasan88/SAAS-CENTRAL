@@ -1,4 +1,27 @@
 <x-central.layouts.app title="Audit Log">
+    <div class="stats-grid">
+        <div class="card stat-card">
+            <div class="stat-header"><div class="stat-icon"><i class="bi bi-shield-check"></i></div><span class="badge">Total</span></div>
+            <div class="stat-value">{{ $summary['total'] }}</div>
+            <div class="stat-label">Audit log tersimpan</div>
+        </div>
+        <div class="card stat-card">
+            <div class="stat-header"><div class="stat-icon"><i class="bi bi-building"></i></div><span class="badge">Central</span></div>
+            <div class="stat-value">{{ $summary['central'] }}</div>
+            <div class="stat-label">Aktivitas platform</div>
+        </div>
+        <div class="card stat-card">
+            <div class="stat-header"><div class="stat-icon"><i class="bi bi-person-workspace"></i></div><span class="badge pending">Tenant</span></div>
+            <div class="stat-value">{{ $summary['tenant'] }}</div>
+            <div class="stat-label">Aktivitas tenant/user</div>
+        </div>
+        <div class="card stat-card">
+            <div class="stat-header"><div class="stat-icon"><i class="bi bi-calendar-event"></i></div><span class="badge ready">Hari ini</span></div>
+            <div class="stat-value">{{ $summary['today'] }}</div>
+            <div class="stat-label">Event tercatat hari ini</div>
+        </div>
+    </div>
+
     <div class="card filter-card">
         <div class="section-header">
             <div>
@@ -7,7 +30,7 @@
             </div>
             <div class="actions">
                 <a class="btn secondary" href="{{ route('central.audit-logs.export', array_filter($filters, fn ($value) => $value !== null && $value !== '')) }}"><i class="bi bi-download"></i> Export CSV</a>
-            @if(($filters['q'] ?? '') !== '' || ($filters['scope'] ?? '') !== '' || ($filters['event'] ?? null) || ($filters['tenant_id'] ?? null) || ($filters['date_from'] ?? null) || ($filters['date_to'] ?? null))
+            @if(($filters['q'] ?? '') !== '' || ($filters['scope'] ?? '') !== '' || ($filters['event'] ?? null) || ($filters['tenant_id'] ?? null) || ($filters['date_from'] ?? null) || ($filters['date_to'] ?? null) || ($filters['per_page'] ?? null))
                 <a class="dms-btn dms-btn-outline" href="{{ route('central.audit-logs.index') }}"><i class="bi bi-x-circle"></i> Reset</a>
             @endif
             </div>
@@ -50,6 +73,14 @@
             <label class="field">
                 <span>Sampai tanggal</span>
                 <input type="date" name="date_to" value="{{ $filters['date_to'] ?? '' }}">
+            </label>
+            <label class="field">
+                <span>Tampil</span>
+                <select name="per_page">
+                    @foreach([30, 50, 100] as $size)
+                        <option value="{{ $size }}" @selected((int) ($filters['per_page'] ?? 30) === $size)>{{ $size }} log</option>
+                    @endforeach
+                </select>
             </label>
             <div class="actions">
                 <button class="btn" type="submit"><i class="bi bi-funnel"></i> Filter</button>
@@ -104,8 +135,8 @@
                         <td colspan="6">
                             <div class="empty-state">
                                 <i class="bi bi-shield-check"></i>
-                                <strong>{{ ($filters['q'] ?? '') !== '' || ($filters['scope'] ?? '') !== '' || ($filters['event'] ?? null) || ($filters['tenant_id'] ?? null) || ($filters['date_from'] ?? null) || ($filters['date_to'] ?? null) ? 'Audit log tidak ditemukan' : 'Belum ada audit log' }}</strong>
-                                <div>{{ ($filters['q'] ?? '') !== '' || ($filters['scope'] ?? '') !== '' || ($filters['event'] ?? null) || ($filters['tenant_id'] ?? null) || ($filters['date_from'] ?? null) || ($filters['date_to'] ?? null) ? 'Ubah filter untuk melihat aktivitas lain.' : 'Aktivitas Central akan muncul di sini setelah ada perubahan data.' }}</div>
+                                <strong>{{ ($filters['q'] ?? '') !== '' || ($filters['scope'] ?? '') !== '' || ($filters['event'] ?? null) || ($filters['tenant_id'] ?? null) || ($filters['date_from'] ?? null) || ($filters['date_to'] ?? null) || ($filters['per_page'] ?? null) ? 'Audit log tidak ditemukan' : 'Belum ada audit log' }}</strong>
+                                <div>{{ ($filters['q'] ?? '') !== '' || ($filters['scope'] ?? '') !== '' || ($filters['event'] ?? null) || ($filters['tenant_id'] ?? null) || ($filters['date_from'] ?? null) || ($filters['date_to'] ?? null) || ($filters['per_page'] ?? null) ? 'Ubah filter untuk melihat aktivitas lain.' : 'Aktivitas Central akan muncul di sini setelah ada perubahan data.' }}</div>
                             </div>
                         </td>
                     </tr>

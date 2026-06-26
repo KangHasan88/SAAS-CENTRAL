@@ -293,7 +293,37 @@ class ModuleRegistryTest extends TestCase
             ->assertSee('filter-card');
     }
 
-    public function test_module_registry_rejects_unknown_availability_filter(): void
+    public function test_module_registry_can_filter_by_deployment_and_remote_health(): void
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_central_admin' => true, 'status' => 'active'])->save();
+        Module::query()->create([
+            'key' => 'dms',
+            'name' => 'Document Management',
+            'deployment_mode' => 'remote',
+            'remote_base_url' => 'https://dms-module.example.test',
+            'remote_health_status' => 'down',
+            'is_available' => true,
+        ]);
+        Module::query()->create([
+            'key' => 'koperasi',
+            'name' => 'Koperasi',
+            'deployment_mode' => 'embedded',
+            'is_available' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('central.modules.index', [
+                'deployment' => 'remote',
+                'health' => 'down',
+            ]))
+            ->assertOk()
+            ->assertSee('Document Management')
+            ->assertSee('Down')
+            ->assertDontSee('Koperasi');
+    }
+
+    public function test_module_registry_rejects_unknown_filter_values(): void
     {
         $admin = User::factory()->create();
         $admin->forceFill(['is_central_admin' => true, 'status' => 'active'])->save();
@@ -301,6 +331,14 @@ class ModuleRegistryTest extends TestCase
         $this->actingAs($admin)
             ->get(route('central.modules.index', ['availability' => 'archived']))
             ->assertSessionHasErrors('availability');
+
+        $this->actingAs($admin)
+            ->get(route('central.modules.index', ['deployment' => 'external']))
+            ->assertSessionHasErrors('deployment');
+
+        $this->actingAs($admin)
+            ->get(route('central.modules.index', ['health' => 'slow']))
+            ->assertSessionHasErrors('health');
     }
 
     public function test_remote_module_health_callback_updates_registry_status(): void

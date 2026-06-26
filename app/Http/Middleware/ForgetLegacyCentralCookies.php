@@ -16,6 +16,7 @@ class ForgetLegacyCentralCookies
         'kurmigo_usahaup_central_v2_session',
         'kurmigo_usahaup_central_v3_session',
         'kurmigo_usahaup_central_v4_session',
+        'kurmigo_usahaup_central_v5_session',
     ];
 
     public function handle(Request $request, Closure $next): Response

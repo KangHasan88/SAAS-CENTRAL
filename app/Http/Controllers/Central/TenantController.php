@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Central;
 
 use App\Http\Controllers\Controller;
+use App\Models\Central\AuditLog;
+use App\Models\Central\Invoice;
 use App\Models\Central\Module;
+use App\Models\Central\Payment;
 use App\Models\Central\Tenant;
 use App\Services\Central\TenantDefaultDomain;
 use App\Services\Central\TenantManager;
@@ -26,7 +29,16 @@ class TenantController extends Controller
 
         return view('central.tenants.index', [
             'tenants' => Tenant::query()
-                ->withCount('moduleAssignments')
+                ->with(['domains' => fn ($query) => $query->where('is_primary', true)])
+                ->withCount([
+                    'moduleAssignments',
+                    'moduleAssignments as enabled_modules_count' => fn ($query) => $query->where('is_enabled', true),
+                    'moduleAssignments as ready_modules_count' => fn ($query) => $query
+                        ->where('is_enabled', true)
+                        ->whereHas('databaseConnection', fn ($database) => $database->whereNotNull('provisioned_at'))
+                        ->whereHas('storage', fn ($storage) => $storage->where('status', 'ready')->whereNotNull('provisioned_at')),
+                    'users as active_users_count' => fn ($query) => $query->where('status', 'active'),
+                ])
                 ->when($search !== '', function ($query) use ($escapedSearch): void {
                     $query->where(function ($query) use ($escapedSearch): void {
                         $query->where('name', 'like', "%{$escapedSearch}%")
@@ -115,6 +127,7 @@ class TenantController extends Controller
         return view('central.tenants.show', [
             'tenant' => $tenant,
             'modules' => Module::query()->where('is_available', true)->orderBy('sort_order')->get(),
+            'tenantTimeline' => $this->tenantTimeline($tenant),
         ]);
     }
 
@@ -191,5 +204,71 @@ class TenantController extends Controller
         $validated['billing_profile'] = $profile;
 
         return $validated;
+    }
+
+    private function tenantTimeline(Tenant $tenant)
+    {
+        $auditItems = AuditLog::query()
+            ->with('actor')
+            ->where('tenant_id', $tenant->getKey())
+            ->latest('created_at')
+            ->limit(8)
+            ->get()
+            ->map(fn (AuditLog $log): array => [
+                'source' => 'Audit',
+                'badge' => 'pending',
+                'title' => $log->event,
+                'description' => $log->actorLabel(),
+                'occurred_at' => $log->created_at,
+                'url' => route('central.audit-logs.index', ['tenant_id' => $tenant->getKey()]),
+            ]);
+
+        $invoiceItems = Invoice::query()
+            ->where('tenant_id', $tenant->getKey())
+            ->latest('issued_on')
+            ->limit(6)
+            ->get()
+            ->map(fn (Invoice $invoice): array => [
+                'source' => 'Invoice',
+                'badge' => in_array($invoice->status, ['paid', 'void'], true) ? 'ready' : 'pending',
+                'title' => $invoice->number.' - '.$invoice->status,
+                'description' => money_idr($invoice->total_cents).' total, '.money_idr($invoice->balanceCents()).' outstanding',
+                'occurred_at' => $invoice->issued_on?->startOfDay() ?? $invoice->created_at,
+                'url' => route('central.billing.invoices.show', $invoice),
+            ]);
+
+        $paymentItems = Payment::query()
+            ->where('tenant_id', $tenant->getKey())
+            ->latest('received_at')
+            ->limit(6)
+            ->get()
+            ->map(fn (Payment $payment): array => [
+                'source' => 'Payment',
+                'badge' => $payment->status === 'confirmed' ? 'ready' : 'pending',
+                'title' => $payment->reference ?: 'Payment recorded',
+                'description' => money_idr($payment->amount_cents).' via '.$payment->method,
+                'occurred_at' => $payment->received_at ?? $payment->created_at,
+                'url' => route('central.finance.index', ['q' => $payment->reference]),
+            ]);
+
+        $provisioningItems = $tenant->moduleAssignments
+            ->flatMap(fn ($assignment) => $assignment->provisioningOperations->map(fn ($operation): array => [
+                'source' => 'Provisioning',
+                'badge' => $operation->status === 'succeeded' ? 'ready' : ($operation->status === 'failed' ? 'missing' : 'pending'),
+                'title' => $assignment->module->name.' - '.$operation->status,
+                'description' => $operation->message ?: 'Provisioning '.$assignment->module->key,
+                'occurred_at' => $operation->finished_at ?? $operation->started_at ?? $operation->created_at,
+                'url' => route('central.tenants.show', $tenant),
+            ]))
+            ->take(8);
+
+        return $auditItems
+            ->merge($invoiceItems)
+            ->merge($paymentItems)
+            ->merge($provisioningItems)
+            ->filter(fn (array $item): bool => $item['occurred_at'] !== null)
+            ->sortByDesc('occurred_at')
+            ->take(12)
+            ->values();
     }
 }

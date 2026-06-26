@@ -19,6 +19,8 @@ class ModuleController extends Controller
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'availability' => ['nullable', Rule::in(['available', 'unavailable'])],
+            'deployment' => ['nullable', Rule::in(['embedded', 'remote'])],
+            'health' => ['nullable', Rule::in(['healthy', 'degraded', 'down', 'unknown'])],
         ]);
         $search = trim((string) ($filters['q'] ?? ''));
         $escapedSearch = addcslashes($search, '%_\\');
@@ -35,6 +37,10 @@ class ModuleController extends Controller
                 })
                 ->when(($filters['availability'] ?? null) === 'available', fn ($query) => $query->where('is_available', true))
                 ->when(($filters['availability'] ?? null) === 'unavailable', fn ($query) => $query->where('is_available', false))
+                ->when(($filters['deployment'] ?? null) === 'embedded', fn ($query) => $query->where('deployment_mode', 'embedded'))
+                ->when(($filters['deployment'] ?? null) === 'remote', fn ($query) => $query->where('deployment_mode', 'remote'))
+                ->when(($filters['health'] ?? null) === 'unknown', fn ($query) => $query->where('deployment_mode', 'remote')->whereNull('remote_health_status'))
+                ->when(in_array($filters['health'] ?? null, ['healthy', 'degraded', 'down'], true), fn ($query) => $query->where('deployment_mode', 'remote')->where('remote_health_status', $filters['health']))
                 ->orderBy('sort_order')
                 ->orderBy('name')
                 ->paginate(20)
@@ -42,6 +48,8 @@ class ModuleController extends Controller
             'filters' => [
                 'q' => $search,
                 'availability' => $filters['availability'] ?? '',
+                'deployment' => $filters['deployment'] ?? '',
+                'health' => $filters['health'] ?? '',
             ],
         ]);
     }
