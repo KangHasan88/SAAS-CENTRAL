@@ -2,14 +2,15 @@
 
 namespace Tests\Feature\Tenancy;
 
-use App\Http\Middleware\EnsureModuleEnabled;
-use App\Http\Middleware\ResolveTenant;
 use App\Models\Central\Module;
 use App\Models\Central\Tenant;
 use App\Models\Central\TenantDomain;
 use App\Models\Central\TenantModule;
 use App\Models\Central\TenantModuleDatabase;
 use App\Models\Central\TenantModuleStorage;
+use App\Http\Middleware\EnsureModuleEnabled;
+use App\Http\Middleware\ResolveTenant;
+use App\Services\Tenant\TenantModuleEntitlement;
 use App\Tenancy\TenantContext;
 use App\Tenancy\TenantStorageManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -68,10 +69,39 @@ class TenantBoundaryTest extends TestCase
             'is_enabled' => true,
             'enabled_at' => now(),
         ]);
+        TenantModuleDatabase::query()->create([
+            'tenant_module_id' => $alphaHris->getKey(),
+            'driver' => 'sqlite',
+            'host' => 'local',
+            'port' => 0,
+            'database' => 'tenant.sqlite',
+            'username' => 'local',
+            'password' => 'local',
+            'provisioned_at' => now(),
+        ]);
+        TenantModuleStorage::query()->create([
+            'tenant_module_id' => $alphaHris->getKey(),
+            'driver' => 'local',
+            'status' => 'ready',
+            'provisioned_at' => now(),
+        ]);
 
         $this->assertSame(200, $this->throughTenantBoundary('alpha.example.test', 'hris')->getStatusCode());
 
         $this->assertDenied(403, fn () => $this->throughTenantBoundary('beta.example.test', 'hris'));
+
+        $crm = Module::query()->create([
+            'key' => 'crm',
+            'name' => 'CRM',
+            'is_available' => true,
+        ]);
+        TenantModule::query()->create([
+            'tenant_id' => $alpha->getKey(),
+            'module_id' => $crm->getKey(),
+            'is_enabled' => true,
+            'enabled_at' => now(),
+        ]);
+        $this->assertDenied(503, fn () => $this->throughTenantBoundary('alpha.example.test', 'crm'));
 
         $alphaHris->update([
             'is_enabled' => false,
@@ -87,6 +117,78 @@ class TenantBoundaryTest extends TestCase
         $hris->update(['is_available' => false]);
 
         $this->assertDenied(403, fn () => $this->throughTenantBoundary('alpha.example.test', 'hris'));
+    }
+
+    public function test_tenant_module_entitlement_matches_runtime_access_rules(): void
+    {
+        $tenant = $this->tenant('alpha');
+        $available = Module::query()->create(['key' => 'dms', 'name' => 'DMS', 'is_available' => true]);
+        $unready = Module::query()->create(['key' => 'crm', 'name' => 'CRM', 'is_available' => true]);
+        $expired = Module::query()->create(['key' => 'expired', 'name' => 'Expired', 'is_available' => true]);
+        $platformOff = Module::query()->create(['key' => 'off', 'name' => 'Off', 'is_available' => false]);
+
+        $granted = TenantModule::query()->create([
+            'tenant_id' => $tenant->getKey(),
+            'module_id' => $available->getKey(),
+            'is_enabled' => true,
+            'enabled_at' => now(),
+        ]);
+        TenantModuleDatabase::query()->create([
+            'tenant_module_id' => $granted->getKey(),
+            'driver' => 'sqlite',
+            'host' => 'local',
+            'port' => 0,
+            'database' => 'tenant.sqlite',
+            'username' => 'local',
+            'password' => 'local',
+            'provisioned_at' => now(),
+        ]);
+        TenantModuleStorage::query()->create([
+            'tenant_module_id' => $granted->getKey(),
+            'driver' => 'local',
+            'status' => 'ready',
+            'provisioned_at' => now(),
+        ]);
+        $unreadyAssignment = TenantModule::query()->create([
+            'tenant_id' => $tenant->getKey(),
+            'module_id' => $unready->getKey(),
+            'is_enabled' => true,
+            'enabled_at' => now(),
+        ]);
+        TenantModule::query()->create([
+            'tenant_id' => $tenant->getKey(),
+            'module_id' => $expired->getKey(),
+            'is_enabled' => true,
+            'enabled_at' => now(),
+            'expires_at' => now()->subMinute(),
+        ]);
+        TenantModule::query()->create([
+            'tenant_id' => $tenant->getKey(),
+            'module_id' => $platformOff->getKey(),
+            'is_enabled' => true,
+            'enabled_at' => now(),
+        ]);
+
+        $matches = TenantModule::query()
+            ->forTenant($tenant)
+            ->forAvailableModule($available)
+            ->granted()
+            ->pluck('id');
+
+        $this->assertTrue($matches->contains($granted->getKey()));
+        $this->assertEqualsCanonicalizing(
+            [$granted->getKey(), $unreadyAssignment->getKey()],
+            TenantModule::query()
+                ->forTenant($tenant)
+                ->granted()
+                ->whereHas('module', fn ($query) => $query->where('is_available', true))
+                ->pluck('id')
+                ->all(),
+        );
+        $this->assertSame(
+            [$granted->getKey()],
+            app(TenantModuleEntitlement::class)->readyAssignmentsForTenant($tenant)->pluck('id')->all(),
+        );
     }
 
     public function test_tenant_database_secrets_are_encrypted_at_rest(): void
@@ -164,6 +266,40 @@ class TenantBoundaryTest extends TestCase
         }
     }
 
+    public function test_tenant_storage_manager_rejects_expired_module_access(): void
+    {
+        $tenant = $this->tenant('alpha');
+        $module = Module::query()->create([
+            'key' => 'dms',
+            'name' => 'DMS',
+            'is_available' => true,
+        ]);
+        $assignment = TenantModule::query()->create([
+            'tenant_id' => $tenant->getKey(),
+            'module_id' => $module->getKey(),
+            'is_enabled' => true,
+            'enabled_at' => now()->subDay(),
+            'expires_at' => now()->subMinute(),
+        ]);
+        TenantModuleStorage::query()->create([
+            'tenant_module_id' => $assignment->getKey(),
+            'driver' => 'local',
+            'status' => 'ready',
+            'provisioned_at' => now(),
+        ]);
+
+        $context = app(TenantContext::class);
+        $context->set($tenant);
+
+        try {
+            $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+            app(TenantStorageManager::class)->disk('dms');
+        } finally {
+            app(TenantStorageManager::class)->forget();
+            $context->forget();
+        }
+    }
+
     private function tenant(string $slug): Tenant
     {
         return Tenant::query()->create([
@@ -229,7 +365,14 @@ class TenantBoundaryTest extends TestCase
     private function assertDenied(int $status, callable $callback): void
     {
         try {
-            $callback();
+            $response = $callback();
+
+            if ($response instanceof Response) {
+                $this->assertSame($status, $response->getStatusCode());
+
+                return;
+            }
+
             $this->fail("Expected HTTP {$status} response.");
         } catch (HttpExceptionInterface $exception) {
             $this->assertSame($status, $exception->getStatusCode());

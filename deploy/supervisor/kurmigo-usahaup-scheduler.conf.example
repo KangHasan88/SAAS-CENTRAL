@@ -1,0 +1,12 @@
+[program:kurmigo-usahaup-scheduler]
+process_name=%(program_name)s
+command=/usr/bin/php8.3 /var/www/kurmigo-usahaup/artisan schedule:work
+autostart=true
+autorestart=true
+stopasgroup=true
+killasgroup=true
+user=www-data
+numprocs=1
+redirect_stderr=true
+stdout_logfile=/var/www/kurmigo-usahaup/storage/logs/scheduler.log
+stopwaitsecs=60

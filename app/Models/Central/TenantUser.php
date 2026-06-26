@@ -15,12 +15,17 @@ class TenantUser extends Model
         'tenant_id',
         'name',
         'email',
+        'password',
         'status',
         'profile',
         'invited_at',
         'activated_at',
         'suspended_at',
+        'password_set_at',
+        'password_must_be_changed',
     ];
+
+    protected $hidden = ['password'];
 
     protected function casts(): array
     {
@@ -29,6 +34,9 @@ class TenantUser extends Model
             'invited_at' => 'immutable_datetime',
             'activated_at' => 'immutable_datetime',
             'suspended_at' => 'immutable_datetime',
+            'password_set_at' => 'immutable_datetime',
+            'password_must_be_changed' => 'boolean',
+            'password' => 'hashed',
         ];
     }
 
@@ -40,5 +48,20 @@ class TenantUser extends Model
     public function isActive(): bool
     {
         return $this->status === 'active' && $this->suspended_at === null;
+    }
+
+    public function role(): string
+    {
+        return $this->profile['role'] ?? 'member';
+    }
+
+    public function hasRole(string ...$roles): bool
+    {
+        return in_array($this->role(), $roles, true);
+    }
+
+    public function isTenantAdmin(): bool
+    {
+        return $this->hasRole('tenant_admin');
     }
 }

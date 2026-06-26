@@ -24,13 +24,12 @@ class TenantStorageManager
     {
         $assignment = TenantModule::query()
             ->with(['module', 'storage'])
-            ->where('tenant_id', $this->context->tenant()->getKey())
-            ->whereHas('module', fn ($query) => $query
-                ->where('key', $moduleKey)
-                ->where('is_available', true))
+            ->forTenant($this->context->tenant())
+            ->forAvailableModule($moduleKey)
+            ->granted()
             ->first();
 
-        if (! $assignment?->grantsAccess() || ! $assignment->storage?->isReady()) {
+        if (! $assignment?->storage?->isReady()) {
             throw (new ModelNotFoundException)->setModel(TenantModule::class);
         }
 

@@ -65,4 +65,34 @@ class TenantUserBoundaryTest extends TestCase
             $context->forget();
         }
     }
+
+    public function test_tenant_user_credentials_are_validated_inside_current_tenant_only(): void
+    {
+        $alpha = Tenant::query()->create(['name' => 'Alpha', 'slug' => 'alpha', 'status' => 'active']);
+        $beta = Tenant::query()->create(['name' => 'Beta', 'slug' => 'beta', 'status' => 'active']);
+        $manager = app(TenantUserManager::class);
+        $alphaUser = $manager->activate($manager->invite($alpha, [
+            'name' => 'Tenant Admin',
+            'email' => 'admin@example.test',
+            'password' => 'AlphaStrongPass123!',
+        ]));
+        $manager->activate($manager->invite($beta, [
+            'name' => 'Tenant Admin Beta',
+            'email' => 'admin@example.test',
+            'password' => 'BetaStrongPass123!',
+        ]));
+
+        $context = app(TenantContext::class);
+        $context->set($alpha);
+
+        try {
+            $resolver = app(TenantUserResolver::class);
+
+            $this->assertSame($alphaUser->getKey(), $resolver->activeByCredentials('admin@example.test', 'AlphaStrongPass123!')?->getKey());
+            $this->assertNull($resolver->activeByCredentials('admin@example.test', 'BetaStrongPass123!'));
+            $this->assertNull($resolver->activeByCredentials('admin@example.test', 'wrong-password'));
+        } finally {
+            $context->forget();
+        }
+    }
 }

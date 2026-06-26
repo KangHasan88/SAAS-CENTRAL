@@ -1,0 +1,16 @@
+-- Dedicated Central database for Kurmigo SaaS.
+-- Run as a MySQL administrator. Replace the password before executing.
+-- Do not reuse another application's database, user, or password.
+
+CREATE DATABASE IF NOT EXISTS `kurmigo_usahaup_central`
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+
+CREATE USER IF NOT EXISTS 'kurmigo_usahaup'@'localhost'
+    IDENTIFIED BY 'REPLACE_WITH_STRONG_UNIQUE_PASSWORD';
+
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, DROP, REFERENCES
+    ON `kurmigo_usahaup_central`.*
+    TO 'kurmigo_usahaup'@'localhost';
+
+FLUSH PRIVILEGES;

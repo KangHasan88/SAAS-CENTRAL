@@ -64,6 +64,26 @@ return [
             ]) : [],
         ],
 
+        'central_mysql' => [
+            'driver' => 'mysql',
+            'url' => env('CENTRAL_MYSQL_URL'),
+            'host' => env('CENTRAL_MYSQL_HOST', env('DB_HOST', '127.0.0.1')),
+            'port' => env('CENTRAL_MYSQL_PORT', env('DB_PORT', '3306')),
+            'database' => env('CENTRAL_MYSQL_DATABASE', 'kurmigo_usahaup_central'),
+            'username' => env('CENTRAL_MYSQL_USERNAME', 'kurmigo_usahaup'),
+            'password' => env('CENTRAL_MYSQL_PASSWORD', ''),
+            'unix_socket' => env('CENTRAL_MYSQL_SOCKET', env('DB_SOCKET', '')),
+            'charset' => env('CENTRAL_MYSQL_CHARSET', 'utf8mb4'),
+            'collation' => env('CENTRAL_MYSQL_COLLATION', 'utf8mb4_unicode_ci'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => true,
+            'engine' => null,
+            'options' => extension_loaded('pdo_mysql') ? array_filter([
+                (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('CENTRAL_MYSQL_ATTR_SSL_CA'),
+            ]) : [],
+        ],
+
         'mariadb' => [
             'driver' => 'mariadb',
             'url' => env('DB_URL'),

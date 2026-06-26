@@ -21,13 +21,12 @@ class TenantDatabaseManager
     {
         $assignment = TenantModule::query()
             ->with(['module', 'databaseConnection'])
-            ->where('tenant_id', $this->context->tenant()->getKey())
-            ->whereHas('module', fn ($query) => $query
-                ->where('key', $moduleKey)
-                ->where('is_available', true))
+            ->forTenant($this->context->tenant())
+            ->forAvailableModule($moduleKey)
+            ->granted()
             ->first();
 
-        if (! $assignment?->grantsAccess() || ! $assignment->databaseConnection) {
+        if ($assignment?->databaseConnection === null) {
             throw (new ModelNotFoundException)->setModel(TenantModule::class);
         }
 

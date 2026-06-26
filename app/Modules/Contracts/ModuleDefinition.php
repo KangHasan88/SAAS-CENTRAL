@@ -10,9 +10,15 @@ interface ModuleDefinition
 
     public function name(): string;
 
+    public function description(): string;
+
     public function schemaVersion(): string;
 
     public function defaultSettings(): array;
+
+    public function navigation(): array;
+
+    public function transactionSections(): array;
 
     public function install(TenantModule $assignment, string $connection): void;
 }

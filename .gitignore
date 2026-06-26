@@ -1,6 +1,8 @@
 *.log
 .DS_Store
 .env
+.env.backup*
+.env.bak*
 .env.backup
 .env.docker
 .env.production

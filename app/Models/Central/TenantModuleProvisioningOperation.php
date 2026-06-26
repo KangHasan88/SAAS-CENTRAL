@@ -12,12 +12,16 @@ class TenantModuleProvisioningOperation extends Model
     use HasUuids;
 
     protected $fillable = [
-        'tenant_module_id', 'initiated_by_user_id', 'status', 'message', 'started_at', 'finished_at',
+        'tenant_module_id', 'initiated_by_user_id', 'status', 'message', 'metadata', 'started_at', 'finished_at',
     ];
 
     protected function casts(): array
     {
-        return ['started_at' => 'immutable_datetime', 'finished_at' => 'immutable_datetime'];
+        return [
+            'metadata' => 'array',
+            'started_at' => 'immutable_datetime',
+            'finished_at' => 'immutable_datetime',
+        ];
     }
 
     public function tenantModule(): BelongsTo

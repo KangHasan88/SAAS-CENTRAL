@@ -78,15 +78,15 @@
             line-height: 1.05;
         }
         .brand span { display: block; margin-top: .32rem; color: var(--k-gray-500); font-size: .68rem; font-weight: 600; }
-        .nav { padding: .35rem .75rem .75rem; display: grid; gap: .1rem; }
-        .nav::before {
-            content: "Central";
+        .nav { padding: .35rem .75rem .75rem; display: grid; gap: .72rem; }
+        .nav-group { display: grid; gap: .1rem; }
+        .nav-label {
             font-size: .62rem;
             text-transform: uppercase;
             color: #718198;
             font-weight: 700;
             padding: 0 .6rem;
-            margin-bottom: .4rem;
+            margin-bottom: .28rem;
             letter-spacing: .04em;
         }
         .nav a {
@@ -109,6 +109,25 @@
             box-shadow: var(--k-shadow-blue);
         }
         .nav a.active i { color: var(--k-white); }
+        .nav-count {
+            margin-left: auto;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 .38rem;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--k-orange-light);
+            color: var(--k-orange-dark);
+            font-size: .64rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+        .nav a.active .nav-count {
+            background: rgba(255, 255, 255, .18);
+            color: #fff;
+        }
 
         .content {
             flex: 1;
@@ -166,6 +185,9 @@
             color: white;
         }
         .content-area { padding: 1.25rem 1.45rem 1.5rem; }
+        .section-gap { margin-top: 1rem; }
+        .section-gap-sm { margin-top: .75rem; }
+        .pagination-row { margin-top: 1rem; }
 
         .grid, .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .875rem; margin-bottom: 1.25rem; }
         .card {
@@ -187,6 +209,16 @@
         .stat-card { padding: .95rem; }
         .stat-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: .5rem; }
         .section-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
+        .toolbar { display: flex; align-items: center; justify-content: flex-end; gap: .55rem; flex-wrap: wrap; }
+        .toolbar form { margin: 0; }
+        .sync-panel { min-width: 300px; max-width: 430px; display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .58rem .68rem; border: 1px solid #d8e5f4; border-radius: 10px; background: #fbfdff; box-shadow: var(--k-shadow-sm); }
+        .sync-panel strong { display: block; color: var(--k-blue-darker); font-size: var(--k-font-xs); line-height: 1.2; }
+        .sync-panel span { display: block; margin-top: .12rem; color: var(--k-gray-500); font-size: .68rem; line-height: 1.25; }
+        .sync-panel form { flex: 0 0 auto; margin: 0; }
+        .sync-panel .dms-btn { white-space: nowrap; min-height: 32px; padding-inline: .75rem; }
+        .sync-panel.warning { border-color: #fed7aa; background: #fffaf2; }
+        .sync-panel.ready { justify-content: flex-start; border-color: #bbf7d0; background: #f4fdf7; }
+        .sync-panel.ready i { color: #16a34a; }
         .section-title { font-size: var(--k-font-lg); font-weight: 700; color: var(--k-blue-darker); margin: 0; }
         .section-subtitle { font-size: var(--k-font-sm); color: #5d7088; margin: .25rem 0 0; }
         .stat-icon { width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--k-blue-light), #fff); color: var(--k-blue); }
@@ -221,7 +253,28 @@
         .btn:disabled { cursor: not-allowed; opacity: .45; transform: none; }
         .dms-btn-sm { min-width: 32px; width: 32px; height: 32px; padding: 0; justify-content: center; }
         .actions { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
-        .filter-grid { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(240px, 1fr) auto; gap: .75rem; align-items: end; }
+        .filter-card { margin-bottom: 1rem; }
+        .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .75rem; align-items: end; }
+        .filter-grid > .field { grid-column: auto; }
+        .filter-grid > .actions { justify-content: flex-end; }
+        .billing-filter { align-items: end; }
+        .billing-filter-subscription { grid-template-columns: minmax(220px, 1.35fr) minmax(190px, .95fr) minmax(220px, 1.1fr) minmax(130px, .55fr) auto; }
+        .billing-filter-invoice { grid-template-columns: minmax(260px, 1.25fr) minmax(190px, .9fr) minmax(130px, .55fr) auto; }
+        .finance-filter-payment { grid-template-columns: minmax(240px, 1.25fr) minmax(170px, .75fr) minmax(190px, .8fr) minmax(130px, .55fr) auto; }
+        .finance-filter-receivable,
+        .accounting-filter-account { grid-template-columns: minmax(260px, 1.25fr) minmax(190px, .9fr) minmax(130px, .55fr) auto; }
+        .accounting-filter-journal { grid-template-columns: minmax(240px, 1.25fr) minmax(170px, .75fr) minmax(190px, .8fr) minmax(130px, .55fr) auto; }
+        .billing-filter > .actions { justify-content: flex-end; align-self: end; }
+        .finance-filter > .actions,
+        .accounting-filter > .actions { justify-content: flex-end; align-self: end; }
+        .billing-filter .dms-btn,
+        .billing-filter .dms-btn-outline,
+        .finance-filter .dms-btn,
+        .finance-filter .dms-btn-outline,
+        .accounting-filter .dms-btn,
+        .accounting-filter .dms-btn-outline { min-width: 92px; }
+        .table-meta { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .72rem; color: var(--k-gray-500); font-size: var(--k-font-xs); font-weight: 700; }
+        .table-meta span { display: inline-flex; align-items: center; gap: .35rem; }
 
         .table-wrap, .dms-table-wrap { width: 100%; overflow-x: auto; border: 1px solid #e3ebf5; border-radius: 8px; background: white; }
         .table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; }
@@ -240,6 +293,8 @@
         .table td { padding: .62rem .78rem; border-bottom: 1px solid #edf2f7; color: #475569; font-size: .8rem; line-height: 1.4; vertical-align: top; }
         .table tbody tr:hover { background: #fbfdff; }
         .table a { font-weight: 700; color: var(--k-blue); }
+        .action-col { width: 120px; }
+        .action-col.wide { width: 220px; }
         .empty-state { text-align: center; padding: 2.2rem 1rem; color: var(--k-gray-500); }
         .empty-state i { display: block; margin-bottom: .6rem; color: var(--k-gray-400); font-size: 1.6rem; }
         .empty-state strong { display: block; color: var(--k-gray-800); margin-bottom: .2rem; }
@@ -251,6 +306,40 @@
 
         .alert { padding: .75rem .9rem; border-radius: 8px; margin-bottom: 1rem; background: #ecfdf3; color: #15803d; border: 1px solid #bbf7d0; font-size: .82rem; }
         .alert.error { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+        .info-callout { display: flex; align-items: flex-start; gap: .48rem; margin-bottom: .9rem; padding: .68rem .78rem; border: 1px solid #d8e5f4; border-radius: 8px; background: #f8fbff; color: var(--k-gray-600); font-size: var(--k-font-xs); line-height: 1.45; }
+        .info-callout i { color: var(--k-blue); margin-top: .05rem; }
+        .info-callout strong { color: var(--k-blue-darker); }
+        .invoice-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, .75fr); gap: 1rem; align-items: start; }
+        .invoice-panel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+        .invoice-info-panel { min-width: 0; border: 1px solid #e3ebf5; border-radius: 8px; background: linear-gradient(180deg, #fbfdff 0%, #fff 100%); padding: .85rem .95rem; }
+        .invoice-info-panel .label { display: block; color: var(--k-gray-500); font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; margin-bottom: .35rem; }
+        .invoice-info-panel strong { display: block; color: var(--k-blue-darker); font-size: var(--k-font-md); line-height: 1.3; overflow-wrap: anywhere; }
+        .invoice-info-panel span { display: block; color: var(--k-gray-500); font-size: var(--k-font-xs); font-weight: 600; line-height: 1.4; margin-top: .18rem; overflow-wrap: anywhere; }
+        .tax-snapshot-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; margin: 0 0 1rem; }
+        .tax-snapshot-card { min-width: 0; padding: .62rem .72rem; border: 1px solid #dbe7f4; border-radius: 8px; background: #fbfdff; }
+        .tax-snapshot-card span { display: block; color: var(--k-gray-500); font-size: .66rem; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; margin-bottom: .2rem; }
+        .tax-snapshot-card strong { display: block; color: var(--k-blue-darker); font-size: var(--k-font-xs); line-height: 1.35; overflow-wrap: anywhere; }
+        .invoice-summary-card { position: sticky; top: 92px; border: 1px solid #dce7f3; border-radius: 8px; background: #fff; box-shadow: var(--k-shadow-md); overflow: hidden; }
+        .invoice-summary-head { padding: .95rem 1rem; background: linear-gradient(135deg, var(--k-blue-darker), var(--k-blue)); color: #fff; }
+        .invoice-summary-head strong { display: block; font-size: .95rem; line-height: 1.25; }
+        .invoice-summary-head span { display: block; margin-top: .2rem; color: #dbeafe; font-size: var(--k-font-xs); font-weight: 650; }
+        .invoice-summary-body { display: grid; gap: .52rem; padding: .9rem 1rem 1rem; }
+        .invoice-summary-row { display: flex; align-items: center; justify-content: space-between; gap: .85rem; color: var(--k-gray-600); font-size: var(--k-font-sm); font-weight: 650; }
+        .invoice-summary-row strong { color: var(--k-gray-900); font-size: var(--k-font-sm); white-space: nowrap; }
+        .invoice-summary-row.total { margin-top: .35rem; padding-top: .7rem; border-top: 1px solid #e3ebf5; color: var(--k-blue-darker); font-weight: 800; }
+        .invoice-summary-row.total strong { font-size: 1rem; color: var(--k-blue-darker); }
+        .invoice-summary-row.outstanding strong { color: var(--k-orange-dark); }
+        .invoice-summary-row.muted-row { color: var(--k-gray-500); font-size: var(--k-font-xs); }
+        .invoice-summary-row.muted-row strong { color: var(--k-gray-600); font-size: var(--k-font-xs); white-space: normal; text-align: right; }
+        .invoice-status-strip { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; padding: .72rem .82rem; border: 1px solid #d8e5f4; border-radius: 8px; background: #f8fbff; }
+        .invoice-status-strip strong { color: var(--k-blue-darker); }
+        .invoice-status-strip span { color: var(--k-gray-500); font-size: var(--k-font-xs); font-weight: 650; }
+        .module-feedback { display: flex; align-items: flex-start; gap: .42rem; margin: .7rem 1rem 0; padding: .58rem .65rem; border: 1px solid #bbf7d0; border-radius: 7px; background: #ecfdf3; color: #15803d; font-size: var(--k-font-xs); font-weight: 700; }
+        .module-feedback.error { border-color: #fecaca; background: #fff1f2; color: #b91c1c; }
+        .module-feedback ul { margin: .18rem 0 0; padding-left: 1rem; }
+        .btn.is-loading { cursor: wait; opacity: .72; pointer-events: none; }
+        .submit-spinner { width: 13px; height: 13px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; animation: submit-spin .7s linear infinite; }
+        @keyframes submit-spin { to { transform: rotate(360deg); } }
 
         .form-grid {
             display: grid;
@@ -271,6 +360,7 @@
             display: grid;
             grid-template-columns: repeat(12, minmax(0, 1fr));
             gap: .82rem 1rem;
+            align-items: start;
             padding: .92rem;
             border: 1px solid #e3ebf5;
             border-radius: 8px;
@@ -293,8 +383,9 @@
             font-size: .75rem;
             font-weight: 500;
         }
-        .field { min-width: 0; grid-column: span 6; color: var(--k-gray-700); font-size: var(--k-font-sm); font-weight: 700; display: grid; gap: .3rem; }
+        .field { min-width: 0; grid-column: span 6; color: var(--k-gray-700); font-size: var(--k-font-sm); font-weight: 700; display: flex; flex-direction: column; gap: .3rem; align-self: start; }
         .field.full { grid-column: 1 / -1; }
+        .form-note.full { grid-column: 1 / -1; }
         .field.span-8 { grid-column: span 8; }
         .field.span-4 { grid-column: span 4; }
         .field input, .field select, .field textarea {
@@ -313,6 +404,13 @@
             outline: 0;
             border-color: var(--k-blue);
             box-shadow: 0 0 0 3px rgba(18, 59, 122, .10);
+        }
+        .field.is-disabled input,
+        .field.is-disabled select,
+        .field.is-disabled textarea {
+            background: #f1f5f9;
+            color: var(--k-gray-500);
+            border-color: #dbe6f3;
         }
         .field textarea { resize: vertical; }
         .form-actions {
@@ -335,7 +433,46 @@
             font-size: var(--k-font-xs);
             font-weight: 700;
         }
+        .form-note.spaced { margin-bottom: .85rem; }
+        .form-note-actions { margin-bottom: .85rem; }
         .form-note i { color: var(--k-blue); margin-top: .02rem; }
+        .embedded-mode-note {
+            grid-column: span 8;
+            min-height: 64px;
+            align-self: end;
+            display: flex;
+            align-items: flex-start;
+            gap: .55rem;
+            padding: .78rem .85rem;
+            border: 1px solid #dbe6f3;
+            border-radius: 8px;
+            background: linear-gradient(180deg, #f8fbff 0%, #fff 100%);
+            color: var(--k-gray-600);
+            font-size: var(--k-font-xs);
+            font-weight: 700;
+        }
+        .embedded-mode-note i {
+            color: var(--k-blue);
+            font-size: 1rem;
+            margin-top: .05rem;
+        }
+        .embedded-mode-note strong {
+            display: block;
+            color: var(--k-blue-darker);
+            font-size: var(--k-font-sm);
+            margin-bottom: .12rem;
+        }
+        .remote-config-panel {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            gap: .82rem 1rem;
+            padding-top: .18rem;
+        }
+        .remote-config-panel.is-hidden,
+        .embedded-mode-note.is-hidden {
+            display: none;
+        }
         .checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
         .checks label {
             display: flex;
@@ -436,6 +573,34 @@
         .module-settings summary::after { content: "\F282"; font-family: bootstrap-icons; margin-left: auto; transition: transform .18s ease; }
         .module-settings[open] summary::after { transform: rotate(180deg); }
         .module-settings-form { padding: .15rem 1rem 1rem; }
+        .pricing-mode-panel {
+            grid-column: span 8;
+            align-self: stretch;
+            min-height: 76px;
+            border: 1px solid #dbe6f3;
+            border-radius: 8px;
+            background: #fff;
+            padding: .68rem .78rem;
+            display: flex;
+            align-items: center;
+        }
+        .pricing-mode-panel.is-free {
+            background: #f8fafc;
+        }
+        .pricing-mode-panel.is-negotiated {
+            border-color: #bfd4f3;
+            background: var(--k-blue-light);
+        }
+        .pricing-mode-panel.is-inherit {
+            border-color: #bbf7d0;
+            background: #f4fdf7;
+        }
+        .pricing-mode-copy { display: none; }
+        .pricing-mode-copy.is-active { display: grid; gap: .16rem; }
+        .pricing-mode-copy strong { color: var(--k-blue-darker); font-size: var(--k-font-sm); }
+        .pricing-mode-copy span { color: var(--k-gray-600); font-size: var(--k-font-xs); font-weight: 650; line-height: 1.4; }
+        .feature-toggle-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+        .feature-toggle-card { min-height: 72px; }
         .module-empty { grid-column: 1 / -1; }
         .setup-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin: .85rem 0 1rem; }
         .setup-step { display: flex; align-items: flex-start; gap: .6rem; min-width: 0; padding: .72rem .78rem; border: 1px solid #e1e9f3; border-radius: 8px; background: #fbfdff; }
@@ -451,6 +616,73 @@
         .blocker-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
         .blocker-item { min-width: 0; padding: .5rem .6rem; border: 1px solid #e3ebf5; border-radius: 7px; background: #fff; color: var(--k-gray-600); font-size: var(--k-font-xs); }
         .blocker-item strong { display: block; color: var(--k-gray-800); margin-bottom: .12rem; }
+        .portal-readiness-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: .65rem;
+            margin: .85rem 0;
+        }
+        .portal-readiness-card {
+            min-width: 0;
+            display: flex;
+            align-items: flex-start;
+            gap: .48rem;
+            padding: .68rem .72rem;
+            border: 1px solid #e1e9f3;
+            border-radius: 8px;
+            background: #fbfdff;
+            min-height: 72px;
+        }
+        .portal-readiness-card.ready { border-color: #bbf7d0; background: #f4fdf7; }
+        .portal-readiness-card.pending { border-color: #d8e2ee; background: #fbfdff; }
+        .portal-readiness-icon {
+            flex: 0 0 30px;
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            position: relative;
+            display: inline-block;
+            background: #eef4fb;
+            color: var(--k-gray-500);
+            border: 1px solid #dce7f3;
+            font-size: 1rem;
+            box-shadow: var(--k-shadow-sm);
+            line-height: 1;
+            margin-top: .05rem;
+        }
+        .portal-readiness-icon i {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            font-size: 1rem;
+            line-height: 1;
+            text-align: center;
+        }
+        .portal-readiness-icon i::before {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            line-height: 1;
+            vertical-align: 0;
+            text-align: center;
+        }
+        .portal-readiness-card.ready .portal-readiness-icon {
+            background: #dcfce7;
+            border-color: #bbf7d0;
+            color: var(--k-success);
+        }
+        .portal-readiness-card.pending .portal-readiness-icon {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+        .portal-readiness-card strong { display: block; color: var(--k-blue-darker); font-size: var(--k-font-sm); line-height: 1.25; }
+        .portal-readiness-card span { display: block; color: var(--k-gray-500); font-size: .68rem; line-height: 1.35; margin-top: .15rem; overflow-wrap: anywhere; }
         .logout {
             min-height: 30px;
             background: #fff;
@@ -463,26 +695,63 @@
             font-weight: 700;
         }
         .logout:hover { border-color: var(--k-blue); color: var(--k-blue); background: var(--k-blue-light); }
+        .logout-form { margin: 0; }
 
         @media(max-width:1100px) {
             .grid, .stats-grid { grid-template-columns: repeat(2, 1fr); }
             .field, .field.span-8, .field.span-4 { grid-column: 1 / -1; }
+            .embedded-mode-note, .pricing-mode-panel { grid-column: 1 / -1; }
             .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .checks, .choice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .filter-grid > .actions { grid-column: 1 / -1; justify-content: flex-end; }
+            .billing-filter-subscription,
+            .billing-filter-invoice,
+            .finance-filter-payment,
+            .finance-filter-receivable,
+            .accounting-filter-account,
+            .accounting-filter-journal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .billing-filter > .actions,
+            .finance-filter > .actions,
+            .accounting-filter > .actions { grid-column: 1 / -1; justify-content: flex-end; }
+            .checks, .choice-grid, .feature-toggle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .module-grid { grid-template-columns: 1fr; }
             .setup-flow { grid-template-columns: 1fr; }
+            .portal-readiness-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .blocker-list { grid-template-columns: 1fr; }
+            .invoice-layout, .invoice-panel-grid { grid-template-columns: 1fr; }
+            .tax-snapshot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .invoice-summary-card { position: static; }
         }
         @media(max-width:760px) {
             .sidebar { position: static; width: 100%; height: auto; }
             .content { margin-left: 0; }
             .shell { display: block; }
-            .grid, .stats-grid, .checks, .choice-grid, .module-grid, .setup-flow { grid-template-columns: 1fr; }
+            .grid, .stats-grid, .checks, .choice-grid, .feature-toggle-grid, .module-grid, .setup-flow { grid-template-columns: 1fr; }
+            .portal-readiness-grid { grid-template-columns: 1fr; }
             .form-grid { grid-template-columns: 1fr; }
-            .field, .field.full, .field.span-8, .field.span-4, .form-intro, .form-section, .form-actions { grid-column: 1; }
+            .field, .field.full, .field.span-8, .field.span-4, .form-note.full, .form-intro, .form-section, .form-actions { grid-column: 1; }
+            .embedded-mode-note, .pricing-mode-panel, .remote-config-panel { grid-column: 1; }
+            .remote-config-panel { grid-template-columns: 1fr; }
             .form-section { grid-template-columns: 1fr; padding: .78rem; }
+            .tax-snapshot-grid { grid-template-columns: 1fr; }
             .filter-grid { grid-template-columns: 1fr; }
+            .filter-grid > .actions { grid-column: 1; justify-content: flex-start; }
+            .billing-filter-subscription,
+            .billing-filter-invoice,
+            .finance-filter-payment,
+            .finance-filter-receivable,
+            .accounting-filter-account,
+            .accounting-filter-journal { grid-template-columns: 1fr; }
+            .billing-filter > .actions,
+            .finance-filter > .actions,
+            .accounting-filter > .actions { grid-column: 1; justify-content: flex-start; }
+            .billing-filter .dms-btn,
+            .billing-filter .dms-btn-outline,
+            .finance-filter .dms-btn,
+            .finance-filter .dms-btn-outline,
+            .accounting-filter .dms-btn,
+            .accounting-filter .dms-btn-outline { flex: 1 1 auto; }
             .section-header { flex-direction: column; }
+            .sync-panel { min-width: 0; width: 100%; }
             .module-readiness { grid-template-columns: 1fr; }
             .module-readiness-item { border-right: 0; border-bottom: 1px solid #edf2f7; }
             .module-readiness-item:last-child { border-bottom: 0; }
@@ -492,6 +761,11 @@
     </style>
 </head>
 <body>
+@php
+    $centralUnreadNotificationCount = auth()->check() && auth()->user()->hasCentralPermission('central.notifications.view')
+        ? \App\Models\Central\CentralNotification::query()->where('status', 'unread')->count()
+        : 0;
+@endphp
 <div class="shell">
     <aside class="sidebar">
         <div class="brand">
@@ -499,10 +773,37 @@
             <span>administrator console</span>
         </div>
         <nav class="nav">
-            <a class="{{ request()->routeIs('central.dashboard') ? 'active' : '' }}" href="{{ route('central.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
-            @if(auth()->user()->hasCentralPermission('central.tenants.manage'))<a class="{{ request()->routeIs('central.tenants.*') ? 'active' : '' }}" href="{{ route('central.tenants.index') }}"><i class="bi bi-building"></i> Tenant</a>@endif
-            @if(auth()->user()->hasCentralPermission('central.modules.*') || auth()->user()->hasCentralPermission('central.modules.manage'))<a class="{{ request()->routeIs('central.modules.*') ? 'active' : '' }}" href="{{ route('central.modules.index') }}"><i class="bi bi-grid-3x3-gap"></i> Modul</a>@endif
-            @if(auth()->user()->hasCentralPermission('central.audit.view'))<a class="{{ request()->routeIs('central.audit-logs.*') ? 'active' : '' }}" href="{{ route('central.audit-logs.index') }}"><i class="bi bi-shield-check"></i> Audit Log</a>@endif
+            <div class="nav-group">
+                <div class="nav-label">Platform</div>
+                <a class="{{ request()->routeIs('central.dashboard') ? 'active' : '' }}" href="{{ route('central.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                @if(auth()->user()->hasCentralPermission('central.tenants.manage'))<a class="{{ request()->routeIs('central.tenants.*') ? 'active' : '' }}" href="{{ route('central.tenants.index') }}"><i class="bi bi-building"></i> Tenant</a>@endif
+                @if(auth()->user()->hasCentralPermission('central.modules.*') || auth()->user()->hasCentralPermission('central.modules.manage'))<a class="{{ request()->routeIs('central.modules.*') ? 'active' : '' }}" href="{{ route('central.modules.index') }}"><i class="bi bi-grid-3x3-gap"></i> Modul</a>@endif
+            </div>
+
+            @if(auth()->user()->hasCentralPermission('central.billing.view') || auth()->user()->hasCentralPermission('central.finance.view'))
+                <div class="nav-group">
+                    <div class="nav-label">Commercial</div>
+                    @if(auth()->user()->hasCentralPermission('central.billing.view'))<a class="{{ request()->routeIs('central.billing.*') ? 'active' : '' }}" href="{{ route('central.billing.index') }}"><i class="bi bi-receipt"></i> Billing</a>@endif
+                    @if(auth()->user()->hasCentralPermission('central.finance.view'))<a class="{{ request()->routeIs('central.finance.*') ? 'active' : '' }}" href="{{ route('central.finance.index') }}"><i class="bi bi-cash-stack"></i> Finance</a>@endif
+                </div>
+            @endif
+
+            @if(auth()->user()->hasCentralPermission('central.accounting.view') || auth()->user()->hasCentralPermission('central.reporting.view'))
+                <div class="nav-group">
+                    <div class="nav-label">Accounting</div>
+                    @if(auth()->user()->hasCentralPermission('central.accounting.view'))<a class="{{ request()->routeIs('central.accounting.*') ? 'active' : '' }}" href="{{ route('central.accounting.index') }}"><i class="bi bi-journal-text"></i> Accounting / GL</a>@endif
+                    @if(auth()->user()->hasCentralPermission('central.reporting.view'))<a class="{{ request()->routeIs('central.reporting.*') ? 'active' : '' }}" href="{{ route('central.reporting.index') }}"><i class="bi bi-bar-chart"></i> Reporting</a>@endif
+                    @if(auth()->user()->hasCentralPermission('central.reporting.view'))<a class="{{ request()->routeIs('central.tax-center.*') ? 'active' : '' }}" href="{{ route('central.tax-center.index') }}"><i class="bi bi-percent"></i> Tax Center</a>@endif
+                </div>
+            @endif
+
+            <div class="nav-group">
+                <div class="nav-label">Governance</div>
+                @if(auth()->user()->hasCentralPermission('central.notifications.view'))<a class="{{ request()->routeIs('central.notifications.*') ? 'active' : '' }}" href="{{ route('central.notifications.index') }}"><i class="bi bi-bell"></i> Notification @if($centralUnreadNotificationCount > 0)<span class="nav-count">{{ $centralUnreadNotificationCount > 99 ? '99+' : $centralUnreadNotificationCount }}</span>@endif</a>@endif
+                @if(auth()->user()->hasCentralPermission('central.audit.view'))<a class="{{ request()->routeIs('central.audit-logs.*') ? 'active' : '' }}" href="{{ route('central.audit-logs.index') }}"><i class="bi bi-shield-check"></i> Audit Log</a>@endif
+                @if(auth()->user()->hasCentralPermission('central.settings.manage'))<a class="{{ request()->routeIs('central.settings.*') ? 'active' : '' }}" href="{{ route('central.settings.index') }}"><i class="bi bi-sliders"></i> Settings</a>@endif
+                <a class="{{ request()->routeIs('central.security.*') ? 'active' : '' }}" href="{{ route('central.security.mfa') }}"><i class="bi bi-shield-lock"></i> Keamanan</a>
+            </div>
         </nav>
     </aside>
     <main class="content">
@@ -515,20 +816,167 @@
                 <div class="date-pill"><i class="bi bi-calendar3"></i>{{ now('Asia/Jakarta')->format('d M Y') }}</div>
                 <div class="user-pill"><span class="avatar-small"><i class="bi bi-person"></i></span>{{ auth()->user()->name }}</div>
                 {{ $topAction ?? '' }}
-                <form method="post" action="{{ route('central.logout') }}" style="margin:0">
+                <form method="post" action="{{ route('central.logout') }}" class="logout-form">
                     @csrf
                     <button class="logout" type="submit"><i class="bi bi-box-arrow-right"></i> Keluar</button>
                 </form>
             </div>
         </header>
         <section class="content-area">
-            @if(session('status'))<div class="alert">{{ session('status') }}</div>@endif
-            @if($errors->any())
+            @if(session('status') && ! session('status_module_id'))<div class="alert">{{ session('status') }}</div>@endif
+            @if($errors->any() && old('_module_id') === null)
                 <div class="alert error"><strong>Permintaan belum dapat diproses.</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
             @endif
             {{ $slot }}
         </section>
     </main>
 </div>
+<script>
+    document.addEventListener('submit', function (event) {
+        const form = event.target.closest('form[data-submit-once]');
+        if (! form || event.defaultPrevented) return;
+        if (form.dataset.submitting === 'true') {
+            event.preventDefault();
+            return;
+        }
+
+        form.dataset.submitting = 'true';
+        const button = form.querySelector('button[type="submit"]');
+        if (! button) return;
+        button.disabled = true;
+        button.classList.add('is-loading');
+        const loadingText = button.dataset.loadingText || 'Memproses...';
+        button.innerHTML = '<span class="submit-spinner" aria-hidden="true"></span><span>' + loadingText + '</span>';
+    });
+
+    document.querySelectorAll('[data-deployment-form]').forEach(function (form) {
+        const select = form.querySelector('[data-deployment-mode]');
+        const remotePanel = form.querySelector('[data-remote-config-panel]');
+        const embeddedNote = form.querySelector('[data-embedded-mode-note]');
+        if (! select || ! remotePanel || ! embeddedNote) return;
+
+        const syncDeploymentMode = function () {
+            const isRemote = select.value === 'remote';
+            remotePanel.classList.toggle('is-hidden', ! isRemote);
+            embeddedNote.classList.toggle('is-hidden', isRemote);
+            remotePanel.querySelectorAll('input, textarea, select').forEach(function (input) {
+                input.disabled = ! isRemote;
+            });
+        };
+
+        select.addEventListener('change', syncDeploymentMode);
+        syncDeploymentMode();
+    });
+
+    document.querySelectorAll('[data-pricing-form]').forEach(function (form) {
+        const modeInput = form.querySelector('[data-pricing-mode]');
+        const panel = form.querySelector('[data-pricing-panel]');
+        const negotiatedField = form.querySelector('[data-negotiated-price-field]');
+        const negotiatedInput = form.querySelector('[data-negotiated-price]');
+        const negotiatedHelp = form.querySelector('[data-negotiated-help]');
+        const monthlyOverride = form.querySelector('[data-monthly-override]');
+        const effectivePrice = form.querySelector('[data-effective-price]');
+        const effectiveHelp = form.querySelector('[data-effective-help]');
+        if (! modeInput || ! panel || ! negotiatedField || ! negotiatedInput || ! effectivePrice) return;
+
+        const parseCurrency = function (value) {
+            return Number(String(value || '').replace(/\D+/g, '')) || 0;
+        };
+
+        const formatIdr = function (cents) {
+            const amount = Math.max(0, Math.round((Number(cents) || 0) / 100));
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                maximumFractionDigits: 0
+            }).format(amount);
+        };
+
+        const syncPricingMode = function () {
+            const mode = modeInput.value || 'inherit';
+            const hasMonthlyOverride = monthlyOverride && monthlyOverride.value !== '';
+            const defaultPrice = Number(effectivePrice.dataset.defaultPrice || 0);
+            const negotiatedPrice = parseCurrency(negotiatedInput.value) * 100;
+            const monthlyPrice = parseCurrency(monthlyOverride?.value) * 100;
+
+            panel.classList.toggle('is-inherit', mode === 'inherit');
+            panel.classList.toggle('is-negotiated', mode === 'negotiated');
+            panel.classList.toggle('is-free', mode === 'free');
+            panel.querySelectorAll('[data-pricing-copy]').forEach(function (copy) {
+                copy.classList.toggle('is-active', copy.dataset.pricingCopy === mode);
+            });
+
+            negotiatedInput.readOnly = mode !== 'negotiated';
+            negotiatedInput.required = mode === 'negotiated';
+            negotiatedField.classList.toggle('is-disabled', mode !== 'negotiated');
+            if (negotiatedHelp) {
+                negotiatedHelp.textContent = mode === 'negotiated'
+                    ? 'Wajib diisi untuk deal khusus tenant ini.'
+                    : 'Tidak dipakai saat mode ini. Field dikunci agar tidak bias dengan harga efektif.';
+            }
+
+            let effective = defaultPrice;
+            let source = 'default modul';
+            if (mode === 'negotiated') {
+                effective = negotiatedPrice;
+                source = 'harga nego';
+            } else if (mode === 'free') {
+                effective = 0;
+                source = 'free';
+            }
+            if (hasMonthlyOverride) {
+                effective = monthlyPrice;
+                source = 'override monthly modul';
+            }
+
+            effectivePrice.value = formatIdr(effective);
+            if (effectiveHelp) {
+                effectiveHelp.textContent = 'Sumber harga saat ini: ' + source + '.';
+            }
+        };
+
+        modeInput.addEventListener('change', syncPricingMode);
+        negotiatedInput.addEventListener('input', syncPricingMode);
+        negotiatedInput.addEventListener('currency:changed', syncPricingMode);
+        monthlyOverride?.addEventListener('input', syncPricingMode);
+        monthlyOverride?.addEventListener('currency:changed', syncPricingMode);
+        syncPricingMode();
+    });
+
+    document.querySelectorAll('[data-currency-input]').forEach(function (input) {
+        const note = document.createElement('small');
+        note.className = 'muted';
+        note.dataset.currencyPreview = 'true';
+        input.insertAdjacentElement('afterend', note);
+
+        const parseCurrency = function (value) {
+            return Number(String(value || '').replace(/\D+/g, '')) || 0;
+        };
+        const formatPlain = function (value) {
+            const amount = parseCurrency(value);
+            return amount > 0
+                ? new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(amount)
+                : '';
+        };
+        const syncPreview = function () {
+            const amount = parseCurrency(input.value);
+            note.textContent = amount > 0
+                ? 'Preview: ' + new Intl.NumberFormat('id-ID', {
+                    style: 'currency',
+                    currency: 'IDR',
+                    maximumFractionDigits: 0
+                }).format(amount)
+                : 'Preview: Rp 0';
+        };
+
+        input.addEventListener('input', function () {
+            input.value = formatPlain(input.value);
+            syncPreview();
+            input.dispatchEvent(new Event('currency:changed', { bubbles: true }));
+        });
+        input.value = formatPlain(input.value);
+        syncPreview();
+    });
+</script>
 </body>
 </html>

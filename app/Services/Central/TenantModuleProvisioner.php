@@ -21,6 +21,7 @@ class TenantModuleProvisioner
         private readonly TenantDatabaseConfigurator $configurator,
         private readonly DatabaseManager $database,
         private readonly ModuleDefinitionRegistry $definitions,
+        private readonly RemoteModuleProvisioningSigner $remoteSigner,
     ) {}
 
     public function provision(Tenant $tenant, Module $module, ?int $actorUserId = null): TenantModule
@@ -49,14 +50,19 @@ class TenantModuleProvisioner
         ]);
 
         try {
-            $this->provisionStorage($assignment);
-            $this->provisionDatabase($assignment);
+            if ($module->isRemote()) {
+                $this->prepareRemoteProvisioning($assignment, $operation);
+            } else {
+                $this->provisionStorage($assignment);
+                $this->provisionDatabase($assignment);
 
-            $operation->forceFill([
-                'status' => 'succeeded',
-                'message' => 'Provisioning completed.',
-                'finished_at' => now(),
-            ])->save();
+                $operation->forceFill([
+                    'status' => 'succeeded',
+                    'message' => 'Provisioning completed.',
+                    'metadata' => ['deployment_mode' => 'embedded'],
+                    'finished_at' => now(),
+                ])->save();
+            }
 
             $this->audit->record('central.module.provisioned', $assignment, tenant: $tenant);
 
@@ -70,6 +76,117 @@ class TenantModuleProvisioner
 
             throw $exception;
         }
+    }
+
+    public function retryRemote(
+        TenantModuleProvisioningOperation $operation,
+        ?int $actorUserId = null,
+    ): TenantModule {
+        $operation->loadMissing('tenantModule.tenant', 'tenantModule.module');
+
+        $assignment = $operation->tenantModule;
+        $tenant = $assignment->tenant;
+        $module = $assignment->module;
+
+        if (! $module->isRemote()) {
+            throw ValidationException::withMessages(['module' => 'Retry hanya tersedia untuk remote module.']);
+        }
+
+        if ($operation->status === 'pending_remote') {
+            $operation->forceFill([
+                'status' => 'failed',
+                'message' => 'Remote provisioning superseded by operator retry.',
+                'finished_at' => now(),
+            ])->save();
+        }
+
+        $newAssignment = $this->provision($tenant, $module, $actorUserId);
+
+        $this->audit->record(
+            'central.remote_module.provisioning_retry',
+            $operation,
+            tenant: $tenant,
+        );
+
+        return $newAssignment;
+    }
+
+    public function markRemoteFailed(
+        TenantModuleProvisioningOperation $operation,
+        ?string $message = null,
+    ): TenantModuleProvisioningOperation {
+        $operation->loadMissing('tenantModule.tenant', 'tenantModule.storage');
+
+        if ($operation->status !== 'pending_remote') {
+            throw ValidationException::withMessages([
+                'operation' => 'Hanya remote provisioning pending yang dapat ditutup manual.',
+            ]);
+        }
+
+        $operation->forceFill([
+            'status' => 'failed',
+            'message' => mb_substr($message ?: 'Remote provisioning marked failed by operator.', 0, 255),
+            'finished_at' => now(),
+        ])->save();
+
+        $operation->tenantModule->storage?->forceFill(['status' => 'failed'])->save();
+
+        $this->audit->record(
+            'central.remote_module.provisioning_dead_lettered',
+            $operation,
+            tenant: $operation->tenantModule->tenant,
+        );
+
+        return $operation;
+    }
+
+    private function prepareRemoteProvisioning(
+        TenantModule $assignment,
+        TenantModuleProvisioningOperation $operation,
+    ): void {
+        $assignment->loadMissing(['module', 'tenant.domains']);
+        $module = $assignment->module;
+        $launchUrl = $module->launchUrl();
+
+        abort_if($launchUrl === null, 422, 'Remote module endpoint is not configured.');
+
+        $payload = $this->remoteSigner->signedPayload($assignment, $operation->getKey());
+
+        TenantModuleDatabase::query()->updateOrCreate(
+            ['tenant_module_id' => $assignment->getKey()],
+            [
+                'driver' => 'remote',
+                'host' => $module->remote_base_url,
+                'port' => 0,
+                'database' => $module->key,
+                'username' => 'remote',
+                'password' => 'remote',
+                'options' => [
+                    'health_url' => $module->healthUrl(),
+                    'launch_url' => $module->launchUrl(),
+                    'operation_id' => $operation->getKey(),
+                ],
+                'provisioned_at' => now(),
+            ],
+        );
+
+        TenantModuleStorage::query()->updateOrCreate(
+            ['tenant_module_id' => $assignment->getKey()],
+            ['driver' => 'remote', 'status' => 'ready', 'provisioned_at' => now()],
+        );
+
+        $operation->forceFill([
+            'status' => 'pending_remote',
+            'message' => 'Remote provisioning request prepared. Send metadata payload to module service.',
+            'metadata' => [
+                'deployment_mode' => 'remote',
+                'remote_base_url' => $module->remote_base_url,
+                'health_url' => $module->healthUrl(),
+                'launch_url' => $module->launchUrl(),
+                'payload' => $payload,
+            ],
+            'finished_at' => now(),
+        ])->save();
     }
 
     private function provisionStorage(TenantModule $assignment): void

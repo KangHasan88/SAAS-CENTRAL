@@ -14,7 +14,7 @@ class User extends Authenticatable
 
     protected $fillable = ['name', 'email', 'password'];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'central_mfa_secret', 'central_mfa_recovery_codes'];
 
     protected function casts(): array
     {
@@ -23,6 +23,10 @@ class User extends Authenticatable
             'last_login_at' => 'immutable_datetime',
             'is_central_admin' => 'boolean',
             'central_permissions' => 'array',
+            'central_mfa_secret' => 'encrypted',
+            'central_mfa_recovery_codes' => 'array',
+            'central_mfa_confirmed_at' => 'immutable_datetime',
+            'central_mfa_last_counter' => 'integer',
             'password' => 'hashed',
         ];
     }
@@ -45,5 +49,10 @@ class User extends Authenticatable
         $permissions = $this->central_permissions ?? [];
 
         return in_array('*', $permissions, true) || in_array($permission, $permissions, true);
+    }
+
+    public function hasCentralMfa(): bool
+    {
+        return $this->central_mfa_confirmed_at !== null && filled($this->central_mfa_secret);
     }
 }

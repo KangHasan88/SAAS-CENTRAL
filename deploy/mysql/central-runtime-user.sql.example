@@ -1,0 +1,14 @@
+-- Run as a MySQL administrator/root.
+-- This creates a runtime user scoped only to the Central SaaS database.
+
+CREATE USER IF NOT EXISTS 'kurmigo_usahaup'@'localhost'
+    IDENTIFIED BY 'REPLACE_WITH_STRONG_UNIQUE_PASSWORD';
+
+ALTER USER 'kurmigo_usahaup'@'localhost'
+    IDENTIFIED BY 'REPLACE_WITH_STRONG_UNIQUE_PASSWORD';
+
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, DROP, REFERENCES
+    ON `kurmigo_usahaup_central`.*
+    TO 'kurmigo_usahaup'@'localhost';
+
+FLUSH PRIVILEGES;

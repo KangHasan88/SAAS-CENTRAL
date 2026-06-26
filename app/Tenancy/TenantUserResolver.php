@@ -3,6 +3,7 @@
 namespace App\Tenancy;
 
 use App\Models\Central\TenantUser;
+use Illuminate\Support\Facades\Hash;
 
 class TenantUserResolver
 {
@@ -18,5 +19,16 @@ class TenantUserResolver
             ->where('status', 'active')
             ->whereNull('suspended_at')
             ->first();
+    }
+
+    public function activeByCredentials(string $email, string $password): ?TenantUser
+    {
+        $tenantUser = $this->activeByEmail($email);
+
+        if ($tenantUser === null || $tenantUser->password === null) {
+            return null;
+        }
+
+        return Hash::check($password, $tenantUser->password) ? $tenantUser : null;
     }
 }

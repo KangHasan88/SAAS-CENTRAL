@@ -51,6 +51,7 @@ class CentralPermissionTest extends TestCase
             ->post(route('central.modules.store'), [
                 'key' => 'crm',
                 'name' => 'CRM',
+                'deployment_mode' => 'embedded',
                 'sort_order' => 50,
                 'is_available' => '1',
             ])

@@ -4,7 +4,7 @@ This stack is intentionally separate from existing host applications.
 
 ## Isolation rules
 
-- Compose project name is `kurmigo_usahaup`; Docker prefixes its networks and volumes with that name.
+- Compose project name must be unique to this SaaS stack; Docker prefixes its networks and volumes with that name.
 - Only the web service publishes a port, bound to `127.0.0.1:18080` by default.
 - MySQL and Redis are reachable only on the internal backend network.
 - Existing Apache remains the only service bound to host ports 80 and 443.
@@ -21,7 +21,7 @@ Do not run the stack until these checks pass:
 4. Copy `.env.docker.example` to `.env.docker`, set mode `0600`, generate unique secrets, and generate `APP_KEY` with Laravel.
 5. Run `docker compose config` and confirm the only published address is `127.0.0.1:18080`.
 6. Build and start the stack, run migrations explicitly, then verify `curl http://127.0.0.1:18080/up`.
-7. Add a dedicated Apache virtual host that proxies only the UsahaUp domain to `http://127.0.0.1:18080`.
+7. Add a dedicated Apache virtual host that proxies only the SaaS platform domain to `http://127.0.0.1:18080`.
 
 Example Apache proxy target:
 

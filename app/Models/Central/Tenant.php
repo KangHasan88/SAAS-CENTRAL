@@ -5,13 +5,17 @@ namespace App\Models\Central;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Tenant extends Model
 {
     use HasUuids, SoftDeletes;
 
-    protected $fillable = ['name', 'slug', 'status', 'timezone', 'metadata'];
+    protected $fillable = [
+        'name', 'slug', 'status', 'timezone', 'segment', 'billing_profile',
+        'customer_type', 'tax_treatment', 'tax_identifier', 'billing_address', 'metadata',
+    ];
 
     protected function casts(): array
     {
@@ -35,6 +39,11 @@ class Tenant extends Model
     public function users(): HasMany
     {
         return $this->hasMany(TenantUser::class);
+    }
+
+    public function subscription(): HasOne
+    {
+        return $this->hasOne(Subscription::class);
     }
 
     public function isActive(): bool

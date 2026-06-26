@@ -9,7 +9,10 @@ use Illuminate\Validation\ValidationException;
 
 class TenantLifecycleManager
 {
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly TenantSubscriptionManager $subscriptions,
+    ) {}
 
     public function verifyDomain(Tenant $tenant, TenantDomain $domain): TenantDomain
     {
@@ -55,16 +58,25 @@ class TenantLifecycleManager
                     ]);
                 }
 
-                $hasIncompleteModule = $tenant->moduleAssignments()
+                $enabledModules = $tenant->moduleAssignments()
+                    ->where('is_enabled', true)
                     ->with(['databaseConnection', 'storage'])
-                    ->get()
-                    ->contains(fn ($assignment): bool => ! $assignment->is_enabled
-                        || ! $assignment->databaseConnection?->provisioned_at
-                        || ! $assignment->storage?->isReady());
+                    ->get();
+
+                if ($enabledModules->isEmpty()) {
+                    throw ValidationException::withMessages([
+                        'status' => 'Aktifkan minimal satu modul sebelum mengaktifkan tenant.',
+                    ]);
+                }
+
+                $hasIncompleteModule = $enabledModules->contains(
+                    fn ($assignment): bool => ! $assignment->databaseConnection?->provisioned_at
+                        || ! $assignment->storage?->isReady(),
+                );
 
                 if ($hasIncompleteModule) {
                     throw ValidationException::withMessages([
-                        'status' => 'Selesaikan provisioning dan aktifkan seluruh modul tenant sebelum mengaktifkan tenant.',
+                        'status' => 'Selesaikan provisioning seluruh modul yang aktif sebelum mengaktifkan tenant.',
                     ]);
                 }
 
@@ -73,6 +85,8 @@ class TenantLifecycleManager
                     'activated_at' => $tenant->activated_at ?? now(),
                     'suspended_at' => null,
                 ])->save();
+
+                $this->subscriptions->ensureForTenant($tenant);
             }
 
             if ($status === 'suspended') {

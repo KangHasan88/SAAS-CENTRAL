@@ -1,4 +1,4 @@
-# UsahaUp SaaS Architecture
+# SaaS Platform Architecture
 
 ## Data boundaries
 

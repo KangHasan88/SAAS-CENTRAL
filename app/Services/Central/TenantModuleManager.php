@@ -59,6 +59,12 @@ class TenantModuleManager
                         'enabled' => 'Storage tenant-modul belum siap.',
                     ]);
                 }
+
+                if ($module->isRemote() && ! $assignment->provisioningSucceeded()) {
+                    throw ValidationException::withMessages([
+                        'enabled' => 'Remote module belum mengirim provisioning callback sukses.',
+                    ]);
+                }
             }
 
             $assignment->forceFill([

@@ -7,12 +7,20 @@ use App\Models\Central\Tenant;
 use App\Models\Central\TenantModuleDatabase;
 use App\Models\Central\TenantModuleStorage;
 use App\Models\User;
+use Database\Seeders\CentralFinanceSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class TenantLifecycleTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(CentralFinanceSeeder::class);
+    }
 
     public function test_tenant_requires_verified_domain_before_activation(): void
     {
@@ -25,6 +33,28 @@ class TenantLifecycleTest extends TestCase
         $domain = $tenant->domains()->create([
             'host' => 'alpha.example.test',
             'is_primary' => true,
+        ]);
+        $module = Module::query()->create(['key' => 'dms', 'name' => 'DMS', 'is_available' => true]);
+        $assignment = $tenant->moduleAssignments()->create([
+            'module_id' => $module->getKey(),
+            'is_enabled' => true,
+            'enabled_at' => now(),
+        ]);
+        TenantModuleDatabase::query()->create([
+            'tenant_module_id' => $assignment->getKey(),
+            'driver' => 'sqlite',
+            'host' => 'local',
+            'port' => 0,
+            'database' => 'tenant-dms.sqlite',
+            'username' => 'local',
+            'password' => 'local',
+            'provisioned_at' => now(),
+        ]);
+        TenantModuleStorage::query()->create([
+            'tenant_module_id' => $assignment->getKey(),
+            'driver' => 'local',
+            'status' => 'ready',
+            'provisioned_at' => now(),
         ]);
 
         $this->actingAs($admin)
@@ -120,7 +150,7 @@ class TenantLifecycleTest extends TestCase
         $this->assertSame('active', $tenant->fresh()->status);
     }
 
-    public function test_suspended_tenant_page_explains_module_blockers_for_reactivation(): void
+    public function test_suspended_tenant_page_explains_when_no_module_is_enabled(): void
     {
         $tenant = Tenant::query()->create([
             'name' => 'PT Delta',
@@ -149,8 +179,49 @@ class TenantLifecycleTest extends TestCase
             ->assertSee('class="metric-value"', false)
             ->assertSee('Yang harus diselesaikan sebelum mengaktifkan tenant')
             ->assertSee('Koperasi')
-            ->assertSee('Database belum siap, storage belum siap, modul belum aktif.')
+            ->assertSee('Belum ada modul yang aktif.')
             ->assertSee('Aktifkan tenant');
+    }
+
+    public function test_disabled_unready_module_does_not_block_reactivation_when_an_enabled_module_is_ready(): void
+    {
+        $admin = $this->centralAdmin();
+        $tenant = Tenant::query()->create(['name' => 'PT Epsilon', 'slug' => 'pt-epsilon', 'status' => 'suspended']);
+        $tenant->domains()->create(['host' => 'epsilon.example.test', 'is_primary' => true, 'verified_at' => now()]);
+        $readyModule = Module::query()->create(['key' => 'dms', 'name' => 'DMS', 'is_available' => true]);
+        $disabledModule = Module::query()->create(['key' => 'koperasi', 'name' => 'Koperasi', 'is_available' => true]);
+        $readyAssignment = $tenant->moduleAssignments()->create([
+            'module_id' => $readyModule->getKey(),
+            'is_enabled' => true,
+            'enabled_at' => now(),
+        ]);
+        $tenant->moduleAssignments()->create([
+            'module_id' => $disabledModule->getKey(),
+            'is_enabled' => false,
+        ]);
+        TenantModuleDatabase::query()->create([
+            'tenant_module_id' => $readyAssignment->getKey(),
+            'driver' => 'sqlite',
+            'host' => 'local',
+            'port' => 0,
+            'database' => 'tenant-dms.sqlite',
+            'username' => 'local',
+            'password' => 'local',
+            'provisioned_at' => now(),
+        ]);
+        TenantModuleStorage::query()->create([
+            'tenant_module_id' => $readyAssignment->getKey(),
+            'driver' => 'local',
+            'status' => 'ready',
+            'provisioned_at' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('central.tenants.status.update', $tenant), ['status' => 'active'])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('active', $tenant->fresh()->status);
     }
 
     private function centralAdmin(): User

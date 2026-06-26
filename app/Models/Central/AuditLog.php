@@ -45,4 +45,27 @@ class AuditLog extends Model
     {
         return $this->morphTo();
     }
+
+    public function scopeLabel(): string
+    {
+        return str_starts_with($this->event, 'tenant.') ? 'Tenant' : 'Central';
+    }
+
+    public function scopeBadgeClass(): string
+    {
+        return str_starts_with($this->event, 'tenant.') ? 'pending' : '';
+    }
+
+    public function actorLabel(): string
+    {
+        return $this->actor?->email
+            ?? $this->new_values['tenant_user_email']
+            ?? $this->new_values['email']
+            ?? 'system';
+    }
+
+    public function actorMeta(): ?string
+    {
+        return $this->new_values['tenant_user_id'] ?? null;
+    }
 }

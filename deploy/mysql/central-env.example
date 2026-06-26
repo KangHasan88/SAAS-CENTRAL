@@ -1,0 +1,20 @@
+# Dedicated Central MySQL target used by:
+# php8.3 artisan migrate --database=central_mysql --force
+# php8.3 artisan saas:central-migrate central_mysql
+#
+# Do not switch DB_CONNECTION=mysql until dry-run, execute, and restore tests pass.
+
+CENTRAL_MYSQL_HOST=127.0.0.1
+CENTRAL_MYSQL_PORT=3306
+CENTRAL_MYSQL_DATABASE=kurmigo_usahaup_central
+CENTRAL_MYSQL_USERNAME=kurmigo_usahaup
+CENTRAL_MYSQL_PASSWORD=REPLACE_WITH_STRONG_UNIQUE_PASSWORD
+
+# Final cutover values, applied only during controlled HTTPS/domain go-live:
+# APP_ENV=production
+# APP_DEBUG=false
+# APP_URL=https://saas.kurmigo.id
+# SAAS_BASE_DOMAIN=saas.kurmigo.id
+# TENANT_SQLITE_DATABASES=false
+# DB_CONNECTION=central_mysql
+# TRUSTED_PROXIES=127.0.0.1

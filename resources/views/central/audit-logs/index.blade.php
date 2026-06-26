@@ -1,15 +1,30 @@
 <x-central.layouts.app title="Audit Log">
-    <div class="card" style="margin-bottom:20px">
+    <div class="card filter-card">
         <div class="section-header">
             <div>
                 <h2 class="section-title">Filter Audit Log</h2>
-                <p class="section-subtitle">Cari aktivitas berdasarkan event dan tenant.</p>
+                <p class="section-subtitle">Cari aktivitas berdasarkan kata kunci, event, tenant, actor, dan request.</p>
             </div>
-            @if(($filters['event'] ?? null) || ($filters['tenant_id'] ?? null))
+            <div class="actions">
+                <a class="btn secondary" href="{{ route('central.audit-logs.export', array_filter($filters, fn ($value) => $value !== null && $value !== '')) }}"><i class="bi bi-download"></i> Export CSV</a>
+            @if(($filters['q'] ?? '') !== '' || ($filters['scope'] ?? '') !== '' || ($filters['event'] ?? null) || ($filters['tenant_id'] ?? null) || ($filters['date_from'] ?? null) || ($filters['date_to'] ?? null))
                 <a class="dms-btn dms-btn-outline" href="{{ route('central.audit-logs.index') }}"><i class="bi bi-x-circle"></i> Reset</a>
             @endif
+            </div>
         </div>
         <form method="get" action="{{ route('central.audit-logs.index') }}" class="filter-grid">
+            <label class="field">
+                <span>Cari aktivitas</span>
+                <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" maxlength="100" placeholder="Event, actor, tenant, request">
+            </label>
+            <label class="field">
+                <span>Scope</span>
+                <select name="scope">
+                    <option value="">Semua scope</option>
+                    <option value="central" @selected(($filters['scope'] ?? '') === 'central')>Central</option>
+                    <option value="tenant" @selected(($filters['scope'] ?? '') === 'tenant')>Tenant</option>
+                </select>
+            </label>
             <label class="field">
                 <span>Event</span>
                 <select name="event">
@@ -24,11 +39,19 @@
                 <select name="tenant_id">
                     <option value="">Semua tenant</option>
                     @foreach($tenants as $tenant)
-                        <option value="{{ $tenant->id }}" @selected(($filters['tenant_id'] ?? '') === $tenant->id)>{{ $tenant->name }} · {{ $tenant->slug }}</option>
+                        <option value="{{ $tenant->id }}" @selected(($filters['tenant_id'] ?? '') === $tenant->id)>{{ $tenant->name }} - {{ $tenant->slug }}</option>
                     @endforeach
                 </select>
             </label>
-            <div class="actions" style="align-self:end; justify-content:flex-end">
+            <label class="field">
+                <span>Dari tanggal</span>
+                <input type="date" name="date_from" value="{{ $filters['date_from'] ?? '' }}">
+            </label>
+            <label class="field">
+                <span>Sampai tanggal</span>
+                <input type="date" name="date_to" value="{{ $filters['date_to'] ?? '' }}">
+            </label>
+            <div class="actions">
                 <button class="btn" type="submit"><i class="bi bi-funnel"></i> Filter</button>
             </div>
         </form>
@@ -58,9 +81,15 @@
                 @forelse($logs as $log)
                     <tr>
                         <td>{{ $log->created_at->timezone(config('app.timezone'))->format('d M Y H:i:s') }}</td>
-                        <td><span class="badge">{{ $log->event }}</span></td>
+                        <td>
+                            <span class="badge {{ $log->scopeBadgeClass() }}">{{ $log->scopeLabel() }}</span>
+                            <div class="muted">{{ $log->event }}</div>
+                        </td>
                         <td>{{ $log->tenant?->name ?? '-' }}</td>
-                        <td>{{ $log->actor?->email ?? 'system' }}</td>
+                        <td>
+                            {{ $log->actorLabel() }}
+                            @if($log->actorMeta())<div class="muted">{{ $log->actorMeta() }}</div>@endif
+                        </td>
                         <td>
                             <div>{{ class_basename($log->auditable_type) }}</div>
                             <div class="muted">{{ $log->auditable_id }}</div>
@@ -75,8 +104,8 @@
                         <td colspan="6">
                             <div class="empty-state">
                                 <i class="bi bi-shield-check"></i>
-                                <strong>Belum ada audit log</strong>
-                                <div>Aktivitas Central akan muncul di sini setelah ada perubahan data.</div>
+                                <strong>{{ ($filters['q'] ?? '') !== '' || ($filters['scope'] ?? '') !== '' || ($filters['event'] ?? null) || ($filters['tenant_id'] ?? null) || ($filters['date_from'] ?? null) || ($filters['date_to'] ?? null) ? 'Audit log tidak ditemukan' : 'Belum ada audit log' }}</strong>
+                                <div>{{ ($filters['q'] ?? '') !== '' || ($filters['scope'] ?? '') !== '' || ($filters['event'] ?? null) || ($filters['tenant_id'] ?? null) || ($filters['date_from'] ?? null) || ($filters['date_to'] ?? null) ? 'Ubah filter untuk melihat aktivitas lain.' : 'Aktivitas Central akan muncul di sini setelah ada perubahan data.' }}</div>
                             </div>
                         </td>
                     </tr>
@@ -84,6 +113,6 @@
                 </tbody>
             </table>
         </div>
-        <div style="margin-top:18px">{{ $logs->links() }}</div>
+        <div class="pagination-row">{{ $logs->links() }}</div>
     </div>
 </x-central.layouts.app>

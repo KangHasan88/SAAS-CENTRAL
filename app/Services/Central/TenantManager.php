@@ -18,6 +18,12 @@ class TenantManager
                 'slug' => $attributes['slug'],
                 'status' => 'pending',
                 'timezone' => $attributes['timezone'],
+                'segment' => $attributes['segment'] ?? 'enterprise',
+                'billing_profile' => $attributes['billing_profile'] ?? 'enterprise_standard',
+                'customer_type' => $attributes['customer_type'] ?? 'company',
+                'tax_treatment' => $attributes['tax_treatment'] ?? 'standard',
+                'tax_identifier' => $attributes['tax_identifier'] ?? null,
+                'billing_address' => $attributes['billing_address'] ?? null,
             ]);
 
             $tenant->domains()->create([
@@ -40,7 +46,7 @@ class TenantManager
             $this->audit->record(
                 'central.tenant.created',
                 $tenant,
-                newValues: $tenant->only(['name', 'slug', 'status', 'timezone']),
+                newValues: $tenant->only(['name', 'slug', 'status', 'timezone', 'segment', 'billing_profile', 'customer_type', 'tax_treatment', 'tax_identifier']),
                 tenant: $tenant,
             );
 
@@ -54,13 +60,19 @@ class TenantManager
             $lockedTenant = Tenant::query()->lockForUpdate()->findOrFail($tenant->getKey());
             $primaryDomain = $lockedTenant->domains()->where('is_primary', true)->lockForUpdate()->first();
             $normalizedHost = strtolower(rtrim($attributes['host'], '.'));
-            $oldValues = $lockedTenant->only(['name', 'slug', 'timezone']);
+            $oldValues = $lockedTenant->only(['name', 'slug', 'timezone', 'segment', 'billing_profile', 'customer_type', 'tax_treatment', 'tax_identifier', 'billing_address']);
             $oldValues['host'] = $primaryDomain?->host;
 
             $lockedTenant->update([
                 'name' => $attributes['name'],
                 'slug' => $attributes['slug'],
                 'timezone' => $attributes['timezone'],
+                'segment' => $attributes['segment'] ?? $lockedTenant->segment,
+                'billing_profile' => $attributes['billing_profile'] ?? $lockedTenant->billing_profile,
+                'customer_type' => $attributes['customer_type'] ?? $lockedTenant->customer_type,
+                'tax_treatment' => $attributes['tax_treatment'] ?? $lockedTenant->tax_treatment,
+                'tax_identifier' => $attributes['tax_identifier'] ?? null,
+                'billing_address' => $attributes['billing_address'] ?? null,
             ]);
 
             if ($primaryDomain === null) {
@@ -75,7 +87,7 @@ class TenantManager
                 ]);
             }
 
-            $newValues = $lockedTenant->only(['name', 'slug', 'timezone']);
+            $newValues = $lockedTenant->only(['name', 'slug', 'timezone', 'segment', 'billing_profile', 'customer_type', 'tax_treatment', 'tax_identifier', 'billing_address']);
             $newValues['host'] = $primaryDomain->fresh()->host;
 
             $this->audit->record(

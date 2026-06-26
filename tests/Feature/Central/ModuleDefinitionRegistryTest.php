@@ -32,6 +32,8 @@ class ModuleDefinitionRegistryTest extends TestCase
         $this->assertSame('crm', $definition->key());
         $this->assertSame('CRM', $definition->name());
         $this->assertSame([], $definition->defaultSettings());
+        $this->assertSame('Transaksi utama', $definition->transactionSections()[0]['title']);
+        $this->assertSame('Belum ada transaksi pada modul ini.', $definition->transactionSections()[0]['empty']);
     }
 
     public function test_known_definition_defaults_are_merged_with_tenant_settings(): void
@@ -97,7 +99,10 @@ class ModuleDefinitionRegistryTest extends TestCase
                 ->first();
 
             $this->assertNotNull($installation);
-            $this->assertSame('v1', $installation->schema_version);
+            $this->assertSame('v3', $installation->schema_version);
+            $schema = DB::connection('generic_module_test')->getSchemaBuilder();
+            $this->assertTrue($schema->hasTable('module_transactions'));
+            $this->assertTrue($schema->hasColumns('module_transactions', ['submitted_by', 'submitted_at', 'decided_by', 'decided_at']));
         } finally {
             DB::purge('generic_module_test');
             File::deleteDirectory($databaseRoot);

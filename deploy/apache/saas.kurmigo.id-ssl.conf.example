@@ -1,0 +1,22 @@
+<IfModule mod_ssl.c>
+<VirtualHost *:443>
+    ServerName saas.kurmigo.id
+    ServerAlias *.saas.kurmigo.id
+
+    DocumentRoot /var/www/kurmigo-usahaup/public
+
+    <Directory /var/www/kurmigo-usahaup/public>
+        AllowOverride All
+        Options -Indexes +FollowSymLinks
+        Require all granted
+    </Directory>
+
+    SSLEngine on
+    SSLCertificateFile /etc/letsencrypt/live/saas.kurmigo.id/fullchain.pem
+    SSLCertificateKeyFile /etc/letsencrypt/live/saas.kurmigo.id/privkey.pem
+
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    ErrorLog ${APACHE_LOG_DIR}/saas.kurmigo.id-error.log
+    CustomLog ${APACHE_LOG_DIR}/saas.kurmigo.id-access.log combined
+</VirtualHost>
+</IfModule>
